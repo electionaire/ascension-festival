@@ -979,20 +979,18 @@ function TeamPage() {
 }
 
 // ── LEGAL & PRIVACY ────────────────────────────────────────────────────
-const LEGAL_UPDATED = '14 September 2026';
+const LEGAL_UPDATED = '5 November 2026';
 
 const LEGAL_SECTIONS = [
   {
     num: '01', title: 'Who we are',
     body: [
-      'This website and the events presented on it are operated by MITRA VARUNA OÜ, a private limited company registered in Estonia, trading as Ascension ("Ascension", "we", "us", "our").',
+      'This website and the events presented on it are operated by Starjungle, registered with the Dutch Chamber of Commerce (KVK) under number 42212093, trading as Ascension ("Ascension", "we", "us", "our").',
     ],
     details: [
-      ['Company', 'MITRA VARUNA OÜ'],
-      ['Registry code', '14566053'],
-      ['Registered address', 'Harju maakond, Tallinn, Kristiine linnaosa, Tulika tn 19, 10613, Estonia'],
-      ['VAT identification number', 'EE102132944'],
-      ['Email', 'egor@ascensionfestival.nl'],
+      ['Company', 'Starjungle'],
+      ['KVK number', '42212093'],
+      ['Email', 'info@ascensionfestival.nl'],
     ],
   },
   {
@@ -1039,27 +1037,27 @@ const LEGAL_SECTIONS = [
     num: '07', title: 'Photography and filming at events',
     body: [
       'We take photographs and video at our events and publish them on this website and on our social channels, to document and promote the events. We do this on the basis of our legitimate interest in promoting Ascension.',
-      'If you appear in a photograph or video and would rather not, email us at egor@ascensionfestival.nl with a description of the image and where you saw it, and we will remove it from the channels we control.',
+      'If you appear in a photograph or video and would rather not, email us at info@ascensionfestival.nl with a description of the image and where you saw it, and we will remove it from the channels we control.',
     ],
   },
   {
     num: '08', title: 'Who we share data with, and for how long',
     body: [
       'We share personal data only with our analytics provider, our ticketing partner, the venues hosting an event where that is necessary for entry or safety, and public authorities where we are legally required to do so. We do not sell personal data.',
-      'Analytics data is retained for up to 14 months. Email correspondence is kept for as long as needed to handle your request and a reasonable period afterwards. Accounting records are kept for seven years, as required by Estonian law.',
+      'Analytics data is retained for up to 14 months. Email correspondence is kept for as long as needed to handle your request and a reasonable period afterwards. Accounting records are kept for seven years, as required by Dutch law.',
     ],
   },
   {
     num: '09', title: 'Your rights',
     body: [
-      'Under the GDPR you have the right to access your personal data, to have it corrected or erased, to restrict or object to its processing, to receive it in a portable form, and to withdraw consent at any time where processing is based on consent. To exercise any of these, email egor@ascensionfestival.nl.',
-      'If you believe we have handled your data improperly, you may lodge a complaint with the Estonian Data Protection Inspectorate (Andmekaitse Inspektsioon, aki.ee) or with the supervisory authority in your country of residence.',
+      'Under the GDPR you have the right to access your personal data, to have it corrected or erased, to restrict or object to its processing, to receive it in a portable form, and to withdraw consent at any time where processing is based on consent. To exercise any of these, email info@ascensionfestival.nl.',
+      'If you believe we have handled your data improperly, you may lodge a complaint with the Dutch Data Protection Authority (Autoriteit Persoonsgegevens, autoriteitpersoonsgegevens.nl) or with the supervisory authority in your country of residence.',
     ],
   },
   {
     num: '10', title: 'Content and changes to this notice',
     body: [
-      'The content of this website, including text, artwork, photography and the Ascension name and logo, belongs to MITRA VARUNA OÜ or to the photographers and designers who created it, and may not be reproduced without permission.',
+      'The content of this website, including text, artwork, photography and the Ascension name and logo, belongs to Starjungle or to the photographers and designers who created it, and may not be reproduced without permission.',
       'We may update this notice as our events and this website change. The date of the current version is shown at the foot of this page.',
     ],
   },
