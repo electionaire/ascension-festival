@@ -1,0 +1,48 @@
+# linkinbio.ascensionfestival.nl
+# cPanel: this folder is the document root of the linkinbio subdomain.
+Options -Indexes -MultiViews
+RewriteEngine On
+
+# Only serve on the subdomain: ascensionfestival.nl/linkinbio/... → linkinbio.ascensionfestival.nl/...
+RewriteCond %{HTTP_HOST} !^linkinbio\.ascensionfestival\.nl$ [NC]
+RewriteRule ^(.*)$ https://linkinbio.ascensionfestival.nl/$1 [R=301,L]
+
+# Force HTTPS (Cloudflare sends X-Forwarded-Proto)
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://linkinbio.ascensionfestival.nl/$1 [R=301,L]
+
+# Clean URLs
+RewriteCond %{THE_REQUEST} \s/index\.html [NC]
+RewriteRule ^index\.html$ / [R=301,L]
+
+
+AddType video/mp4 .mp4
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png  "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType video/mp4  "access plus 1 month"
+  ExpiresByType text/css   "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/javascript "access plus 1 month"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json text/calendar image/svg+xml
+</IfModule>
+
+# Docs stay in the repo, not on the web
+<FilesMatch "\.md$">
+  Require all denied
+</FilesMatch>
