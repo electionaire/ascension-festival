@@ -260,8 +260,11 @@ img, video, svg { max-width: 100%; }
   .af-legal-details { grid-template-columns: 1fr !important; gap: 4px 0 !important; }
   .af-legal-details dd { margin-bottom: 12px !important; }
 
-  /* Team: 2-column grid */
-  .af-team-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+  /* Team: 3-column grid */
+  .af-team-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 20px 10px !important; }
+  .af-team-name { font-size: 12.5px !important; margin-top: 8px !important; }
+  .af-team-alias { font-size: 11px !important; }
+  .af-team-role { font-size: 8px !important; letter-spacing: .1em !important; }
 
   /* Hall of Fame: stack name above its events */
   .af-hof-row { grid-template-columns: 1fr !important; gap: 12px !important; padding: 16px 0 !important; }
@@ -304,11 +307,6 @@ img, video, svg { max-width: 100%; }
   @media (max-width: 959px) {
     .af-gallery-grid { grid-template-columns: repeat(6, 1fr) !important; }
     .af-gallery-grid > div { grid-column: span 2 !important; height: 240px !important; }
-  }
-
-  /* Team: 3 columns at narrow desktops */
-  @media (max-width: 1099px) {
-    .af-team-grid { grid-template-columns: repeat(3, 1fr) !important; }
   }
 
   /* Tickets features: 2-column at narrow desktops */

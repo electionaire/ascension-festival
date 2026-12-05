@@ -11,6 +11,32 @@ const monoStyles = {
   mono: { fontFamily: 'Montserrat', fontWeight: 500, fontSize: 11, letterSpacing: '.22em', textTransform: 'uppercase' }
 };
 
+// ── Background video that reliably autoplays on iPhone ───────────────────
+// React doesn't write the `muted` attribute to the DOM, and iOS Safari only
+// autoplays videos it can see are muted, so set it by hand and call play().
+// Low Power Mode blocks autoplay completely: then start on the first touch.
+function AutoplayVideo({ src, poster }) {
+  const ref = React.useRef(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true; v.defaultMuted = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    const evs = ['touchstart', 'pointerdown', 'click', 'keydown'];
+    const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    const kick = () => { if (v.paused) play(); };
+    const onVis = () => { if (document.visibilityState === 'visible') kick(); };
+    const cleanup = () => { evs.forEach(e => removeEventListener(e, kick)); };
+    evs.forEach(e => addEventListener(e, kick, { passive: true }));
+    document.addEventListener('visibilitychange', onVis);
+    v.addEventListener('playing', cleanup);
+    play();
+    return () => { cleanup(); document.removeEventListener('visibilitychange', onVis); v.removeEventListener('playing', cleanup); };
+  }, [src]);
+  return <video ref={ref} src={src} poster={poster} autoPlay muted loop playsInline preload="auto" aria-hidden="true"
+    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />;
+}
+
 // ── Grayscale photo / video block ─────────────────────────────────────
 function BWPhoto({ caption = '', children, style = {}, tone = 'crowd', src, video, kenBurns = false, objectPosition = 'center' }) {
   const palettes = {
@@ -33,7 +59,7 @@ function BWPhoto({ caption = '', children, style = {}, tone = 'crowd', src, vide
     }}>
       <style>{`@keyframes kb { from { transform: scale(1.0) translate(0,0) } to { transform: scale(1.18) translate(-2%, -1%) } }`}</style>
       {src && <img src={src} alt={caption} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition, animation: kenBurns ? 'kb 14s ease-in-out infinite alternate' : 'none' }} />}
-      {video && <video src={video} autoPlay muted loop playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
+      {video && <AutoplayVideo src={video} poster={src} />}
       {!src && !video && kenBurns && <div aria-hidden style={{ position: 'absolute', inset: 0, animation: 'kb 14s ease-in-out infinite alternate', backgroundImage: palettes[tone] || palettes.crowd, backgroundSize: 'cover' }} />}
       <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', mixBlendMode: 'overlay', opacity: .4, backgroundImage: 'radial-gradient(rgba(255,255,255,.2) 1px, transparent 1px)', backgroundSize: '3px 3px' }} />
       {caption && <div style={{ position: 'absolute', left: 12, bottom: 10, color: 'rgba(255,255,255,.55)', fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 9, letterSpacing: '.18em', textTransform: 'uppercase' }}>{caption}</div>}

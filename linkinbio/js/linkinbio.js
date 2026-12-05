@@ -22,10 +22,19 @@ $('#yr').textContent = new Date().getFullYear();
 (function heroVideo() {
   const v = $('#bgVideo');
   if (!v || reduceMotion || saveData) return;
+  v.muted = true; v.defaultMuted = true;
   v.src = v.dataset.src;
-  v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
-  const p = v.play();
-  if (p && p.catch) p.catch(() => {}); // autoplay blocked → poster stays
+  const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  // iOS Low Power Mode blocks autoplay: start on the first touch instead
+  const evs = ['touchstart', 'pointerdown', 'click', 'keydown'];
+  const kick = () => { if (v.paused) play(); };
+  evs.forEach(e => addEventListener(e, kick, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kick(); });
+  v.addEventListener('playing', () => {
+    v.classList.add('is-playing');
+    evs.forEach(e => removeEventListener(e, kick));
+  }, { once: true });
+  play(); // autoplay blocked → poster stays until the first touch
 })();
 
 // Dim the background as the visitor scrolls into the links

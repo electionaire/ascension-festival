@@ -921,15 +921,16 @@ function TeamPage() {
           </h2>
           <span style={{ ...monoStyles.mono, opacity: .55, fontSize: 10 }}>The team behind every night</span>
         </div>
-        <div className="af-team-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
+        {/* auto-fill: new people just flow into the grid, ~6 per row on desktop */}
+        <div className="af-team-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: '28px 16px' }}>
           {TEAM.map((m, i) => (
             <div key={i}>
               <div className="af-photo-item" style={{ overflow: 'hidden' }}>
                 <BWPhoto src={m.photo || undefined} tone="portrait" caption="" objectPosition="center 30%" style={{ aspectRatio: '1 / 1' }} />
               </div>
-              <div style={{ fontFamily: 'Montserrat', fontWeight: 500, fontSize: 18, marginTop: 14, letterSpacing: '-0.005em' }}>{m.name}</div>
-              {m.alias && <div style={{ fontFamily: 'Montserrat', fontWeight: 300, fontStyle: 'italic', fontSize: 14, opacity: .75, marginTop: 2 }}>{m.alias}</div>}
-              <div style={{ ...monoStyles.mono, opacity: .6, fontSize: 10, marginTop: 6 }}>{m.role}</div>
+              <div className="af-team-name" style={{ fontFamily: 'Montserrat', fontWeight: 500, fontSize: 15, marginTop: 10, letterSpacing: '-0.005em', lineHeight: 1.25 }}>{m.name}</div>
+              {m.alias && <div className="af-team-alias" style={{ fontFamily: 'Montserrat', fontWeight: 300, fontStyle: 'italic', fontSize: 12, opacity: .75, marginTop: 1 }}>{m.alias}</div>}
+              <div className="af-team-role" style={{ ...monoStyles.mono, opacity: .6, fontSize: 9, marginTop: 5, lineHeight: 1.5 }}>{m.role}</div>
             </div>
           ))}
         </div>
