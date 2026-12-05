@@ -15,7 +15,10 @@ RewriteRule ^(.*)$ https://linkinbio.ascensionfestival.nl/$1 [R=301,L]
 # Clean URLs
 RewriteCond %{THE_REQUEST} \s/index\.html [NC]
 RewriteRule ^index\.html$ / [R=301,L]
-
+# ROSE SWITCH: while the rose is off, its card page redirects home. Delete these two lines to bring it back.
+RewriteRule ^rose(\.html)?$ / [R=302,L]
+RewriteRule ^rose\.php$ - [R=404,L]
+RewriteRule ^rose$ rose.html [L]
 
 AddType video/mp4 .mp4
 

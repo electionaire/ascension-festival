@@ -10,7 +10,7 @@
 // Add ?ga_debug=1 on the live site to see events in GA4 → Admin → DebugView.
 (function () {
   var GA_ID = 'G-8E1937HWYZ';
-  var CAMPAIGN = 'season2-teaser';
+  var CAMPAIGN = 'valentines-2027';
   var SOURCES = {
     bio:      ['instagram', 'social', 'bio'],
     story:    ['instagram', 'social', 'story'],
@@ -20,6 +20,8 @@
     qr:       ['qr', 'offline', 'qr'],
     flyer:    ['flyer', 'offline', 'flyer'],
     poster:   ['poster', 'offline', 'poster'],
+    rose:     ['rose', 'email', 'rose-card'],
+    rose_back:['rose', 'referral', 'send-back'],
   };
 
   var host = location.hostname;
@@ -36,6 +38,7 @@
     url.searchParams.set('utm_campaign', CAMPAIGN);
     url.searchParams.set('utm_content', m[2]);
   }
+  url.searchParams.delete('r'); // rose card payload: personal note, never sent to GA
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };

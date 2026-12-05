@@ -4,6 +4,8 @@
 /* Prevent horizontal overflow at every level without disrupting vertical scroll */
 /* clip (not hidden) so <body> never becomes its own scroll container — the window scrolls */
 html, body { overflow-x: clip; max-width: 100%; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 img, video, svg { max-width: 100%; }
 
 /* ── Sun pulse ──────────────────────────────────────────────────────────── */
@@ -40,6 +42,17 @@ img, video, svg { max-width: 100%; }
 .af-hero {
   height: 100vh;
   height: 100svh;
+}
+
+/* ── Hero scroll hint: faint chevron that drifts down ───────────────────── */
+@keyframes af-scroll-bob {
+  0%, 100% { transform: translate(-50%, 0);   opacity: .35; }
+  50%      { transform: translate(-50%, 7px); opacity: .7; }
+}
+.af-scroll-hint { animation: af-scroll-bob 2.4s ease-in-out infinite; transition: opacity .2s ease; }
+.af-scroll-hint:hover { animation-play-state: paused; opacity: 1 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .af-scroll-hint { animation: none; opacity: .5; }
 }
 
 /* ── Logo hover ─────────────────────────────────────────────────────────── */
@@ -106,6 +119,7 @@ img, video, svg { max-width: 100%; }
   transition: background 0.18s ease, padding-left 0.18s ease;
   cursor: pointer;
 }
+.af-event-row:hover .af-link { opacity: 0.55; letter-spacing: 0.26em; }
 .af-event-row:hover {
   background: rgba(250, 250, 250, 0.04);
   padding-left: 8px;

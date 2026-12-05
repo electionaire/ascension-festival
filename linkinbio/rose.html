@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Someone sent you a rose 🌹 — Ascension: Valentines</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="description" content="Someone sent you a digital rose for Ascension: Valentines ft. Miguelito — Fri 19 Feb, Vibes Eindhoven." />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#000000" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/linkinbio.css?v=2026120403" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Someone sent you a rose 🌹" />
+<meta property="og:description" content="Ascension: Valentines ft. Miguelito — Fri 19 Feb, Vibes Eindhoven." />
+<meta property="og:image" content="https://linkinbio.ascensionfestival.nl/media/og.jpg" />
+
+<script src="js/ga.js?v=2026120402"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body class="card-page" data-page="rose_card">
+
+<div class="bg" aria-hidden="true"></div>
+
+<main class="wrap">
+  <div class="intro" style="padding-top:4svh">
+    <a href="./?s=rose" data-track="lockup" data-pos="card_0"><img class="lockup" src="media/logo-valentines.png" alt="Ascension Valentines" width="1200" height="312" /></a>
+  </div>
+
+  <div class="rose-hero"><canvas id="roseCanvas" aria-label="A spinning pink rose" role="img"></canvas></div>
+
+  <section class="card-copy">
+    <p class="tag mono">A rose for you</p>
+    <h1 id="headline"><em>Someone</em> sent you a rose</h1>
+    <p class="note" id="note" hidden></p>
+    <p class="card-event mono"><b>Ascension: Valentines ft. Miguelito</b><br>Fri 19 Feb · 23:30 to 04:00 · Vibes Eindhoven</p>
+  </section>
+
+  <a class="cta" href="https://tickets.ascensionfestival.nl/valentines/" data-track="tickets" data-pos="card_1">
+    <span><span class="t">Get tickets</span><span class="s">Say yes, make it a date</span></span>
+    <span class="arrow" aria-hidden="true">→</span>
+  </a>
+
+  <div class="rows" style="margin-top:12px">
+    <a class="row" href="./?rose=1&amp;s=rose_back" data-track="rose_send_back" data-pos="card_2">
+      <span><span class="tt">Send one back 🌹</span><span class="st mono">Signed, or as a secret admirer</span></span><span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="row" href="./?s=rose" data-track="linkinbio_home" data-pos="card_3">
+      <span><span class="tt">You asked. <em style="font-weight:300">We listened.</em></span><span class="st mono">Season 2 · all links</span></span><span class="go" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Starjungle Entertainment · <a href="https://ascensionfestival.nl/legal">Legal & privacy</a></p>
+  </footer>
+</main>
+
+<script type="module">
+  const TICKETS_URL = 'https://tickets.ascensionfestival.nl/valentines/'; // keep in sync with js/linkinbio.js
+  document.querySelectorAll('[data-track="tickets"]').forEach(a => { a.href = TICKETS_URL; });
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // The sender's name and note travel in the URL fragment (#r=…), which never
+  // reaches our server or Google Analytics. Rendered as text only.
+  function decode() {
+    try {
+      const r = new URLSearchParams(location.hash.slice(1)).get('r');
+      if (!r) return {};
+      const b64 = r.replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+      const obj = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+      return {
+        from: typeof obj.f === 'string' ? obj.f.slice(0, 40).trim() : '',
+        note: typeof obj.m === 'string' ? obj.m.slice(0, 140).trim() : '',
+      };
+    } catch (_) { return {}; }
+  }
+  const { from = '', note = '' } = decode();
+  const h = document.getElementById('headline');
+  if (from) {
+    h.textContent = '';
+    const em = document.createElement('em'); em.textContent = from;
+    h.append(em, ' sent you a rose');
+    document.title = from + ' sent you a rose 🌹 — Ascension: Valentines';
+  }
+  if (note) { const n = document.getElementById('note'); n.textContent = note; n.hidden = false; }
+
+  window.track && window.track('rose_view', { anonymous: !from, has_note: !!note });
+
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-track]');
+    if (!a) return;
+    const p = { link_id: a.dataset.track, link_text: (a.querySelector('.tt, .t') || a).textContent.trim(), link_url: a.getAttribute('href'), link_position: a.dataset.pos || '' };
+    window.track('link_click', p);
+    if (a.dataset.track === 'tickets') window.track('ticket_click', p);
+  });
+
+  try {
+    const { mountRose } = await import('./js/rose3d.js');
+    const c = document.getElementById('roseCanvas');
+    if (!mountRose(c, { framing: 'full', speed: 0.75 })) throw 0;
+  } catch (_) {
+    const c = document.getElementById('roseCanvas');
+    c.outerHTML = '<div class="fallback" style="font-size:120px">🌹</div>';
+  }
+</script>
+</body>
+</html>

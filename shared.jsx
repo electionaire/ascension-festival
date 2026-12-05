@@ -127,8 +127,23 @@ function Marquee({ items = [], speed = 30, separator = '✦', style = {}, color 
 }
 
 // ── Festival event data ─────────────────────────────────────────────────
-// International Student Intro 2026 has concluded — no shows currently announced.
-const EVENTS = [];
+// Ticket shop for the nav buttons: the next event's shop, or the shop front if nothing is on sale
+const TICKETS_HOME = 'https://tickets.ascensionfestival.nl/';
+function ticketsUrl() { return (typeof EVENTS !== 'undefined' && EVENTS[0] && EVENTS[0].ticketUrl) || TICKETS_HOME; }
+// Season 2. The first upcoming event's ticketUrl is also used by the nav "Tickets" buttons and the hero CTA.
+const EVENTS = [
+  {
+    id: 'valentines-2027',
+    title: 'Ascension: Valentines ft. Miguelito',
+    tag: 'Season 2',
+    date: { day: '19', month: 'FEB', dow: 'FRI', year: '2027' },
+    doors: '23:30 to 04:00',
+    venue: 'Vibes Eindhoven',
+    poster: 'assets/events/valentines-2027.jpg',
+    ticketUrl: 'https://tickets.ascensionfestival.nl/valentines/',
+    headline: true,
+  },
+];
 
 const FAQS = [
   { q: 'What is the minimum age?', a: 'Ascension events are 18+. Bring a valid government ID — passport, EU ID card, or driver\'s license. No ID, no entry. We don\'t make exceptions.' },
@@ -150,5 +165,5 @@ const PAST_EVENTS = [
 
 Object.assign(window, {
   useCountdown, Photo, MarkA, Sunburst, HalftoneField, Marquee,
-  EVENTS, FAQS, PAST_EVENTS,
+  EVENTS, FAQS, PAST_EVENTS, ticketsUrl,
 });

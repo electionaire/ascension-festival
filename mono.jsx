@@ -67,7 +67,7 @@ function MonoNav({ inverted = false }) {
             {label}
           </a>
         ))}
-        <a href="https://tickets.ascensionfestival.nl/" target="_blank" rel="noopener"
+        <a href={ticketsUrl()} target="_blank" rel="noopener"
           onClick={() => track('Overlay Nav – Tickets', 'navigation')}
           style={{ display: 'inline-block', marginTop: 48, color: '#fafafa', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.6)', padding: '14px 28px', fontFamily: 'Montserrat, sans-serif', fontWeight: 500, fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase', WebkitTapHighlightColor: 'transparent' }}>
           Tickets →
@@ -88,7 +88,7 @@ function MonoNav({ inverted = false }) {
           ))}
         </div>
         <div className="af-nav-tickets" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-          <a href="https://tickets.ascensionfestival.nl/" target="_blank" rel="noopener" className="af-nav-link" style={{ ...link, borderBottom: `1px solid ${ink}`, paddingBottom: 2 }} onClick={() => track('Nav – Tickets', 'navigation')}>Tickets →</a>
+          <a href={ticketsUrl()} target="_blank" rel="noopener" className="af-nav-link" style={{ ...link, borderBottom: `1px solid ${ink}`, paddingBottom: 2 }} onClick={() => track('Nav – Tickets', 'navigation')}>Tickets →</a>
         </div>
         {/* Mobile hamburger — hidden on desktop via CSS */}
         <button className="af-nav-ham" onClick={() => { const next = !open; setOpen(next); track(next ? 'Hamburger – Open' : 'Hamburger – Close', 'navigation'); }}
@@ -104,26 +104,50 @@ function MonoNav({ inverted = false }) {
   );
 }
 
+// ── Hero ticket CTA: the next event, straight to its ticket shop ──────────
+function HeroTicketCta({ mobile = false }) {
+  const ev = EVENTS[0];
+  if (!ev) return null;
+  return (
+    <a href={ev.ticketUrl} target="_blank" rel="noopener" className="af-cta-light"
+      onClick={() => track(`${mobile ? 'Mobile ' : ''}Hero – Get Tickets: ${ev.title}`, 'cta')}
+      style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 6, marginTop: mobile ? 22 : 30,
+        background: '#fafafa', color: '#000', textDecoration: 'none', padding: mobile ? '14px 22px' : '16px 30px',
+        boxShadow: '0 10px 40px rgba(0,0,0,.35)', WebkitTapHighlightColor: 'transparent' }}>
+      <span style={{ ...monoStyles.mono, fontSize: mobile ? 11 : 12, fontWeight: 700, color: '#000' }}>Get tickets →</span>
+      <span style={{ ...monoStyles.mono, fontSize: mobile ? 8 : 9, color: '#000', opacity: .6, letterSpacing: '.16em' }}>
+        {ev.title.replace('Ascension: ', '')} · {ev.date.dow} {ev.date.day} {ev.date.month}
+      </span>
+    </a>
+  );
+}
+
 // ── Desktop hero (fullscreen) ──────────────────────────────────────────
 function MonoHero() {
   return (
     <section id="home" className="af-hero" style={{ position: 'relative' }}>
-      <BWPhoto tone="crowd" caption="" src="assets/hero-miguelito-poster.jpg" video="assets/hero-miguelito.mp4" style={{ position: 'absolute', inset: 0 }} />
+      <BWPhoto tone="crowd" caption="" src="assets/hero-valentines-poster.jpg" video="assets/hero-valentines.mp4" style={{ position: 'absolute', inset: 0 }} />
+      <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 70% 45% at 50% 62%, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.35) 100%)' }} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: '20%', bottom: '20%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '0 60px', textAlign: 'center' }}>
         <img src="assets/logo-white.png" alt="Ascension" style={{ width: 860, maxWidth: '90%', display: 'block', opacity: .9 , filter: 'drop-shadow(0 0 6px rgba(255,255,255,.55)) drop-shadow(0 0 22px rgba(255,210,240,.35))' }} />
-        <div style={{ ...monoStyles.mono, marginTop: 26, fontSize: 12, color: '#fafafa', opacity: .9, letterSpacing: '.28em' }}>
-          Celebrating our International Community. Thank you for an amazing 2025-2026
+        <div style={{ ...monoStyles.mono, marginTop: 30, fontSize: 22, fontWeight: 600, color: '#fafafa', letterSpacing: '.32em', textShadow: '0 2px 18px rgba(0,0,0,.6)' }}>
+          Welcome to Season 2
         </div>
+        <HeroTicketCta />
         <div style={{ marginTop: 32, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-          <div style={{ ...monoStyles.mono, color: '#fafafa', opacity: .5, fontSize: 9 }}>In collaboration with</div>
+          <div style={{ ...monoStyles.mono, color: '#fafafa', opacity: .75, fontSize: 9, textShadow: '0 1px 8px rgba(0,0,0,.6)' }}>In collaboration with</div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 40 }}>
             <img loading="lazy" src="assets/IntStuExp (1).png" alt="International Student Experience NL" style={{ height: 24, opacity: .8, filter: 'brightness(0) invert(1)' }} />
             <img loading="lazy" src="assets/Effenaar-1024x235 (1).webp" alt="Effenaar" style={{ height: 16, opacity: .8, filter: 'brightness(0) invert(1)' }} />
             <img loading="lazy" src="assets/Vibes_logo_2022_Event_RGB_Vibes_logo_Badge_Wit.png" alt="Vibes Eindhoven" style={{ height: 30, opacity: .8 }} />
-            <img loading="lazy" src="assets/elctnr_creative_studio.png" alt="ELCNTR Creative Studio" style={{ height: 26, opacity: .8, filter: 'brightness(0) invert(1)' }} />
+            <img loading="lazy" src="assets/starjungle-square-white.svg" alt="Starjungle Entertainment" style={{ height: 30, width: 30, opacity: .85 }} />
           </div>
         </div>
       </div>
+      <a href="#events" className="af-scroll-hint" aria-label="Scroll down" onClick={() => track('Hero – Scroll Hint', 'navigation')}
+        style={{ position: 'absolute', left: '50%', bottom: 28, transform: 'translateX(-50%)', zIndex: 2, display: 'block', padding: 10, color: '#fafafa', WebkitTapHighlightColor: 'transparent' }}>
+        <svg width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2 2l12 10 12-10" /></svg>
+      </a>
     </section>
   );
 }
@@ -176,7 +200,7 @@ function MonoEvents() {
             );
           }
           return (
-            <div key={ev.id} className="af-event-row" style={{ ...baseRow, gridTemplateColumns: '120px 100px 1.5fr 1fr 140px', gap: 24 }}>
+            <a key={ev.id} href={ev.ticketUrl} target="_blank" rel="noopener" className="af-event-row" onClick={() => track(`Events List – Buy Ticket: ${ev.title}`, 'cta')} style={{ ...baseRow, gridTemplateColumns: '120px 100px 1.5fr 1fr 140px', gap: 24, color: 'inherit', textDecoration: 'none' }}>
               <img src={ev.poster} alt={ev.title} style={{ width: 120, height: 120, objectFit: 'cover', display: 'block' }} />
               <div>
                 <div style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 56, lineHeight: 1, letterSpacing: '-0.04em' }}>{ev.date.day}</div>
@@ -194,9 +218,9 @@ function MonoEvents() {
                 <div style={{ ...monoStyles.mono, opacity: .55, marginTop: 6, fontSize: 10 }}>{ev.doors}</div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <a href="https://tickets.ascensionfestival.nl/summerfestival" target="_blank" rel="noopener" className="af-link" onClick={() => track('Events List – Buy Summer Festival Ticket', 'cta')} style={{ color: '#fafafa', borderBottom: '1px solid #fafafa', paddingBottom: 3, ...monoStyles.mono, fontSize: 11, textDecoration: 'none' }}>Buy ticket →</a>
+                <span className="af-link" style={{ color: '#fafafa', borderBottom: '1px solid #fafafa', paddingBottom: 3, ...monoStyles.mono, fontSize: 11 }}>Buy ticket →</span>
               </div>
-            </div>
+            </a>
           );
         })}
       </div>
@@ -266,7 +290,7 @@ function MonoFooter() {
       </div>
       <div style={{ marginTop: 36, paddingTop: 18, display: 'flex', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap', ...monoStyles.mono, opacity: .5, fontSize: 9 }}>
         <span style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
-          <span>© 2026 Ascension Festival NL</span>
+          <span>© 2026 Starjungle Entertainment</span>
           <a href="/legal" className="af-footer-link" onClick={() => track('Footer – Legal & Privacy', 'navigation')} style={{ color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(250,250,250,.4)' }}>Legal & privacy</a>
         </span>
         <span>Made in Eindhoven</span>
@@ -547,7 +571,7 @@ function MobileMonoNav({ inverted = true }) {
             {label}
           </a>
         ))}
-        <a href="https://tickets.ascensionfestival.nl/" target="_blank" rel="noopener"
+        <a href={ticketsUrl()} target="_blank" rel="noopener"
           onClick={() => track('Mobile Overlay – Tickets', 'navigation')}
           style={{
             display: 'inline-block', marginTop: 48,
@@ -597,22 +621,28 @@ function MobileMonoNav({ inverted = true }) {
 function MobileMonoHero() {
   return (
     <section id="home" className="af-hero" style={{ position: 'relative' }}>
-      <BWPhoto tone="crowd" caption="" src="assets/hero-miguelito-poster.jpg" video="assets/hero-miguelito.mp4" style={{ position: 'absolute', inset: 0 }} />
+      <BWPhoto tone="crowd" caption="" src="assets/hero-valentines-poster.jpg" video="assets/hero-valentines.mp4" style={{ position: 'absolute', inset: 0 }} />
+      <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 70% 45% at 50% 62%, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.35) 100%)' }} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: '28%', color: '#fafafa', textAlign: 'center', padding: '0 22px' }}>
         <img src="assets/logo-white.png" alt="Ascension" style={{ width: '88%', display: 'block', margin: '0 auto', opacity: .9 , filter: 'drop-shadow(0 0 6px rgba(255,255,255,.55)) drop-shadow(0 0 22px rgba(255,210,240,.35))' }} />
-        <div style={{ ...monoStyles.mono, marginTop: 16, fontSize: 10, opacity: .9 }}>
-          Celebrating our International Community. Thank you for an amazing 2025-2026
+        <div style={{ ...monoStyles.mono, marginTop: 18, fontSize: 14, fontWeight: 600, letterSpacing: '.26em', textShadow: '0 2px 14px rgba(0,0,0,.6)' }}>
+          Welcome to Season 2
         </div>
+        <HeroTicketCta mobile />
         <div style={{ marginTop: 22, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-          <div style={{ ...monoStyles.mono, opacity: .5, fontSize: 8 }}>In collaboration with</div>
+          <div style={{ ...monoStyles.mono, opacity: .75, fontSize: 8, textShadow: '0 1px 8px rgba(0,0,0,.6)' }}>In collaboration with</div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 24, flexWrap: 'wrap' }}>
             <img loading="lazy" src="assets/IntStuExp (1).png" alt="International Student Experience NL" style={{ height: 20, opacity: .8, filter: 'brightness(0) invert(1)' }} />
             <img loading="lazy" src="assets/Effenaar-1024x235 (1).webp" alt="Effenaar" style={{ height: 14, opacity: .8, filter: 'brightness(0) invert(1)' }} />
             <img loading="lazy" src="assets/Vibes_logo_2022_Event_RGB_Vibes_logo_Badge_Wit.png" alt="Vibes Eindhoven" style={{ height: 26, opacity: .8 }} />
-            <img loading="lazy" src="assets/elctnr_creative_studio.png" alt="ELCNTR Creative Studio" style={{ height: 22, opacity: .8, filter: 'brightness(0) invert(1)' }} />
+            <img loading="lazy" src="assets/starjungle-square-white.svg" alt="Starjungle Entertainment" style={{ height: 26, width: 26, opacity: .85 }} />
           </div>
         </div>
       </div>
+      <a href="#events" className="af-scroll-hint" aria-label="Scroll down" onClick={() => track('Hero – Scroll Hint', 'navigation')}
+        style={{ position: 'absolute', left: '50%', bottom: 22, transform: 'translateX(-50%)', zIndex: 2, display: 'block', padding: 10, color: '#fafafa', WebkitTapHighlightColor: 'transparent' }}>
+        <svg width="24" height="12" viewBox="0 0 28 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2 2l12 10 12-10" /></svg>
+      </a>
     </section>
   );
 }
@@ -660,7 +690,7 @@ function MobileMonoEvents() {
             );
           }
           return (
-            <div key={ev.id} className="af-event-row" style={{ ...baseRow, display: 'grid', gridTemplateColumns: '64px 1fr auto', gap: 14, alignItems: 'center' }}>
+            <a key={ev.id} href={ev.ticketUrl} target="_blank" rel="noopener" className="af-event-row" onClick={() => track(`Mobile Events List – Buy Ticket: ${ev.title}`, 'cta')} style={{ ...baseRow, display: 'grid', gridTemplateColumns: '64px 1fr auto', gap: 14, alignItems: 'center', color: 'inherit', textDecoration: 'none', WebkitTapHighlightColor: 'transparent' }}>
               <img src={ev.poster} alt={ev.title} style={{ width: 64, height: 64, objectFit: 'cover', display: 'block' }} />
               <div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
@@ -673,8 +703,8 @@ function MobileMonoEvents() {
                 </div>
                 <div style={{ ...monoStyles.mono, opacity: .55, marginTop: 4, fontSize: 8 }}>{ev.venue.split(' — ')[0]} · 18+</div>
               </div>
-              <a href="https://tickets.ascensionfestival.nl/summerfestival" target="_blank" rel="noopener" className="af-link" onClick={() => track('Mobile Events List – Buy Summer Festival Ticket', 'cta')} style={{ ...monoStyles.mono, fontSize: 10, color: '#fafafa', borderBottom: '1px solid #fafafa', paddingBottom: 2, textDecoration: 'none' }}>Buy →</a>
-            </div>
+              <span className="af-link" style={{ ...monoStyles.mono, fontSize: 10, color: '#fafafa', borderBottom: '1px solid #fafafa', paddingBottom: 2 }}>Buy →</span>
+            </a>
           );
         })}
       </div>
@@ -721,7 +751,7 @@ function MobileMonoFooter() {
           <a href="/legal" className="af-footer-link" onClick={() => track('Mobile Footer – Legal & Privacy', 'navigation')} style={{ color: '#fafafa', textDecoration: 'none' }}>Legal & privacy</a>
         </div>
         <div style={{ marginTop: 28, ...monoStyles.mono, opacity: .5, fontSize: 8, display: 'flex', justifyContent: 'space-between' }}>
-          <span>© 2026 Ascension Festival NL</span>
+          <span>© 2026 Starjungle Entertainment</span>
           <span>Made in Eindhoven</span>
         </div>
       </div>

@@ -749,7 +749,7 @@ function EventCard({ ev, i }) {
               <div style={{ fontFamily: 'Montserrat', fontWeight: 200, fontSize: 96, lineHeight: 1, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{ev.date.day}</div>
               <div>
                 <div style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 24, letterSpacing: '-0.01em' }}>{ev.date.month} · {ev.date.year}</div>
-                <div style={{ ...monoStyles.mono, opacity: .55, fontSize: 10, marginTop: 4 }}>{ev.date.dow} · {ev.doors}</div>
+                <div style={{ ...monoStyles.mono, opacity: .55, fontSize: 10, marginTop: 4 }}>{ev.date.dow} · {ev.doors} · {ev.venue}</div>
               </div>
             </div>
             <h3 style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 32, lineHeight: 1.1, letterSpacing: '-0.015em', margin: '20px 0 0', maxWidth: 540 }}>
@@ -757,7 +757,7 @@ function EventCard({ ev, i }) {
               {ev.title}
             </h3>
           </div>
-          <a href="https://tickets.ascensionfestival.nl/intro/" target="_blank" rel="noopener" className="af-cta-light" onClick={() => track(`Events Page – Get Tickets: ${ev.title}`, 'cta')} style={{ background: '#fafafa', color: '#000', padding: '14px 22px', textDecoration: 'none', ...monoStyles.mono, fontSize: 11, whiteSpace: 'nowrap' }}>
+          <a href={ev.ticketUrl} target="_blank" rel="noopener" className="af-cta-light" onClick={() => track(`Events Page – Get Tickets: ${ev.title}`, 'cta')} style={{ background: '#fafafa', color: '#000', padding: '14px 22px', textDecoration: 'none', ...monoStyles.mono, fontSize: 11, whiteSpace: 'nowrap' }}>
             Get tickets →
           </a>
         </div>
@@ -790,7 +790,8 @@ function EventsPage() {
         title="Welcome to"
         italic="Eindhoven"
         lead="Ascension events in Eindhoven"
-        photo="assets/gallery/g27.jpg" />
+        photo="assets/gallery/cf14.jpg"
+        photoPosition="center 35%" />
 
       <section style={{ padding: '40px 48px 80px' }}>
         {EVENTS.length > 0
@@ -865,7 +866,7 @@ const CREDITS = [
     ['Vibes Eindhoven', 'Venue · Turbulence, Closing Festival'],
   ] },
   { group: 'Creative', items: [
-    ['ELCNTR Creative Studio', 'Creative studio'],
+    ['Starjungle Entertainment'],
   ] },
 ];
 
