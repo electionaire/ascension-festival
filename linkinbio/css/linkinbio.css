@@ -66,6 +66,9 @@ img { height: auto; }
   width: min(80vw, 340px); margin: 0 auto;
   filter: drop-shadow(0 0 5px rgba(255, 255, 255, .45)) drop-shadow(0 0 20px rgba(255, 140, 220, .35));
 }
+.logo-link { display: block; width: fit-content; margin: 0 auto; transition: opacity .2s; }
+.logo-link:hover { opacity: .85; }
+.logo-link:focus-visible { outline: 1px solid rgba(255, 255, 255, .6); outline-offset: 6px; border-radius: 4px; }
 .pitch {
   margin: max(190px, 34svh) 0 0; text-shadow: 0 1px 14px rgba(0, 0, 0, .55); font-weight: 300; font-size: clamp(30px, 9vw, 40px); line-height: 1.08; letter-spacing: -.025em;
 }
