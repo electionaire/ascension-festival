@@ -265,6 +265,8 @@ img, video, svg { max-width: 100%; }
   .af-team-name { font-size: 12.5px !important; margin-top: 8px !important; }
   .af-team-alias { font-size: 11px !important; }
   .af-team-role { font-size: 8px !important; letter-spacing: .1em !important; }
+  .af-rush-logo { height: 54px !important; }
+  .af-asc-logo { height: 32px !important; }
 
   /* Hall of Fame: stack name above its events */
   .af-hof-row { grid-template-columns: 1fr !important; gap: 12px !important; padding: 16px 0 !important; }

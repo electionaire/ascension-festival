@@ -849,14 +849,20 @@ function ContactPage() {
 // ── TEAM ───────────────────────────────────────────────────────────────
 // Photos: drop a square-ish portrait in assets/team/ and set `photo` to its path.
 const TEAM = [
-  { name: 'Egor Electionaire',  role: 'Founder, Director & Executive Producer', photo: 'assets/team/egor-electionaire.jpg' },
-  { name: 'Javi Cabrera', alias: 'Vanderphoto', role: 'Director of Photography · Logistics Manager', photo: 'assets/team/javi-cabrera.jpg' },
+  { name: 'Egor Electionaire',  role: 'CEO · Executive Producer · Artists & Repertoire', photo: 'assets/team/egor-electionaire.jpg' },
+  { name: 'Javi Cabrera',       role: 'Director of Photography · Logistics Manager', photo: 'assets/team/javi-cabrera.jpg' },
   { name: 'Adam Nouicer',       role: 'Multicam Operator', photo: 'assets/team/adam-nouicer.jpg' },
   { name: 'Aleksi Griffin',     role: 'Video Engineer', photo: 'assets/team/aleksi-griffin.jpg' },
   { name: 'George Nosal',       role: 'Audiovisual Engineer', photo: 'assets/team/george-nosal.jpg' },
   { name: 'Bruno Simunic',      role: 'Live Camera Engineer', photo: 'assets/team/bruno-simunic.jpg' },
-  { name: 'Tim Molas Pfeifer',  role: 'Head of PR', photo: 'assets/team/tim-molas-pfeifer.jpg' },
+  { name: 'Tim Molas Pfeifer',  role: 'Strategic Advisor', photo: 'assets/team/tim-molas-pfeifer.jpg' },
   { name: 'Urte Pazusyte',      role: 'Floor Manager · Hospitality', photo: 'assets/team/urte-pazusyte.jpg' },
+];
+
+// Rush — Ascension's student event series (Winter Rush, Springbreak Rush, …)
+const RUSH_TEAM = [
+  { name: 'José André Youssef Lopes', role: 'Event & Communications Manager', photo: 'assets/team/jose-andre-youssef-lopes.jpg' },
+  { name: 'Akshat Singh',             role: 'Content & Community Lead', photo: 'assets/team/akshat-singh.jpg' },
 ];
 
 const CREDITS = [
@@ -902,6 +908,26 @@ function EventChip({ name }) {
     : <span style={chip}>{body}</span>;
 }
 
+// auto-fill: new people just flow into the grid, ~6 per row on desktop
+function TeamGrid({ people }) {
+  return (
+    <div className="af-team-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: '28px 16px' }}>
+      {people.map((m, i) => (
+        <div key={i}>
+          <div className="af-photo-item" style={{ overflow: 'hidden' }}>
+            <BWPhoto src={m.photo || undefined} tone="portrait" caption="" objectPosition="center 30%" style={{ aspectRatio: '1 / 1' }}>
+              {!m.photo && <div aria-hidden style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 300, fontSize: 38, letterSpacing: '.04em', color: 'rgba(250,250,250,.45)' }}>{m.name.split(' ').map(w => w[0]).slice(0, 2).join('')}</div>}
+            </BWPhoto>
+          </div>
+          <div className="af-team-name" style={{ fontFamily: 'Montserrat', fontWeight: 500, fontSize: 15, marginTop: 10, letterSpacing: '-0.005em', lineHeight: 1.25 }}>{m.name}</div>
+          {m.alias && <div className="af-team-alias" style={{ fontFamily: 'Montserrat', fontWeight: 300, fontStyle: 'italic', fontSize: 12, opacity: .75, marginTop: 1 }}>{m.alias}</div>}
+          {m.role && <div className="af-team-role" style={{ ...monoStyles.mono, opacity: .6, fontSize: 9, marginTop: 5, lineHeight: 1.5 }}>{m.role}</div>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function TeamPage() {
   return (
     <div style={pageRoot}>
@@ -914,25 +940,29 @@ function TeamPage() {
         photoPosition="center 55%" />
 
       <section className="af-reveal" style={{ padding: '80px 48px 40px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, flexWrap: 'wrap', marginBottom: 28 }}>
-          <h2 style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 40, letterSpacing: '-0.025em', margin: 0 }}>
-            <span style={{ fontStyle: 'italic' }}>Our</span> team
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap', marginBottom: 28 }}>
+          <h2 style={{ margin: 0, lineHeight: 0 }}>
+            <picture>
+              <source srcSet="assets/logo-white-trim.webp" type="image/webp" />
+              <img className="af-asc-logo" src="assets/logo-white-trim.png" alt="Ascension" width="1164" height="201" loading="lazy" style={{ height: 44, width: 'auto', display: 'block' }} />
+            </picture>
           </h2>
-          <span style={{ ...monoStyles.mono, opacity: .55, fontSize: 10 }}>The team behind every night</span>
+          <span style={{ ...monoStyles.mono, opacity: .55, fontSize: 10 }}>The team behind Ascension Festival</span>
         </div>
-        {/* auto-fill: new people just flow into the grid, ~6 per row on desktop */}
-        <div className="af-team-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: '28px 16px' }}>
-          {TEAM.map((m, i) => (
-            <div key={i}>
-              <div className="af-photo-item" style={{ overflow: 'hidden' }}>
-                <BWPhoto src={m.photo || undefined} tone="portrait" caption="" objectPosition="center 30%" style={{ aspectRatio: '1 / 1' }} />
-              </div>
-              <div className="af-team-name" style={{ fontFamily: 'Montserrat', fontWeight: 500, fontSize: 15, marginTop: 10, letterSpacing: '-0.005em', lineHeight: 1.25 }}>{m.name}</div>
-              {m.alias && <div className="af-team-alias" style={{ fontFamily: 'Montserrat', fontWeight: 300, fontStyle: 'italic', fontSize: 12, opacity: .75, marginTop: 1 }}>{m.alias}</div>}
-              <div className="af-team-role" style={{ ...monoStyles.mono, opacity: .6, fontSize: 9, marginTop: 5, lineHeight: 1.5 }}>{m.role}</div>
-            </div>
-          ))}
+        <TeamGrid people={TEAM} />
+      </section>
+
+      <section className="af-reveal" style={{ padding: '40px 48px 40px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap', marginBottom: 28 }}>
+          <h2 style={{ margin: 0, lineHeight: 0 }}>
+            <picture>
+              <source srcSet="assets/rush-logo.webp" type="image/webp" />
+              <img className="af-rush-logo" src="assets/rush-logo.png" alt="Rush" width="720" height="243" loading="lazy" style={{ height: 72, width: 'auto', display: 'block' }} />
+            </picture>
+          </h2>
+          <span style={{ ...monoStyles.mono, opacity: .55, fontSize: 10 }}>The team behind Rush events · a subsidiary of Ascension Festival</span>
         </div>
+        <TeamGrid people={RUSH_TEAM} />
       </section>
 
       <section className="af-reveal" style={{ padding: '80px 48px 40px' }}>
