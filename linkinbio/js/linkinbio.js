@@ -15,7 +15,7 @@ const track = (name, p) => window.track && window.track(name, p);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const saveData = !!(navigator.connection && navigator.connection.saveData);
 
-document.querySelectorAll('[data-track="tickets"], [data-track="tickets_after_rose"]').forEach(a => { a.href = TICKETS_URL; });
+document.querySelectorAll('[data-track^="tickets"]').forEach(a => { a.href = TICKETS_URL; });
 $('#yr').textContent = new Date().getFullYear();
 
 // ── Background: Valentines hero loop (poster only on Save-Data / reduced motion) ──
@@ -44,6 +44,19 @@ $('#yr').textContent = new Date().getFullYear();
   const set = () => { raf = 0; bg.style.setProperty('--dim', Math.min(1, scrollY / (innerHeight * 0.75)).toFixed(3)); };
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(set); }, { passive: true });
   set();
+})();
+
+// ── Sticky ticket bar: shown whenever the main ticket button is off screen ──
+(function ticketBar() {
+  const bar = $('#ticketBar'), main = $('#mainCta');
+  if (!bar) return;
+  const set = (on) => {
+    bar.classList.toggle('show', on);
+    bar.inert = !on;
+    if (on) bar.removeAttribute('aria-hidden'); else bar.setAttribute('aria-hidden', 'true');
+  };
+  if (!main || !('IntersectionObserver' in window)) { set(true); return; }
+  new IntersectionObserver(([e]) => set(!e.isIntersecting)).observe(main);
 })();
 
 // ── Countdown to doors ───────────────────────────────────────────────────

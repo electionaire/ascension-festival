@@ -10,3 +10,4 @@ PHOTOS EDIT/
 *.zip
 .env
 node_modules/
+graphify-out/

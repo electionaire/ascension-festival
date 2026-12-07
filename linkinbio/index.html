@@ -10,12 +10,14 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://tickets.ascensionfestival.nl" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet" />
 <link rel="preload" as="image" href="media/hero-poster.jpg" />
-<link rel="preload" as="image" href="media/logo-valentines.png" />
-<link rel="stylesheet" href="css/linkinbio.css?v=2026120501" />
+<link rel="preload" as="image" href="media/logo-disco.webp" type="image/webp" />
+<link rel="preload" as="image" href="media/miguelito-stage.webp" type="image/webp" />
+<link rel="stylesheet" href="css/linkinbio.css?v=2026120708" />
 
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
@@ -58,30 +60,44 @@
 <main class="wrap">
   <section class="intro">
     <h1 class="sr-only">Ascension: Valentines ft. Miguelito</h1>
-    <a class="logo-link" href="https://ascensionfestival.nl/" data-track="logo" data-pos="0" aria-label="Ascension Festival website"><img class="lockup" src="media/logo-valentines.png" alt="Ascension Valentines" width="1200" height="312" /></a>
+    <a class="logo-link disco" href="https://ascensionfestival.nl/" data-track="logo" data-pos="0" aria-label="Ascension Festival website">
+      <picture>
+        <source srcset="media/logo-disco.webp" type="image/webp" />
+        <img class="lockup" src="media/logo-disco.png" alt="Ascension Valentines" width="760" height="238" />
+      </picture>
+      <!-- Rendered loop (Ascension Valentines/promo/linkinbio_disco_loop.py): mirrors flashing + star flares, transparent, on top of the still -->
+      <img class="sparkle" src="media/logo-disco-sparkle.webp" alt="" aria-hidden="true" width="570" height="179" decoding="async" fetchpriority="low" />
+    </a>
 
-    <h2 class="pitch">You asked.<br><em>We listened.</em></h2>
-    <p class="pitch-body">The biggest party in Eindhoven is back for Season 2. This Valentine's, <strong>Miguelito</strong>, the smallest DJ in Europe, takes over Vibes.</p>
-
-    <div class="facts">
-      <div><b>Fri 19 Feb</b><span class="mono">Date</span></div>
-      <div><b>23:30 to 04:00</b><span class="mono">Doors</span></div>
-      <div><b>Vibes</b><span class="mono">Eindhoven</span></div>
+    <!-- Miguelito on the staircase, in front of the moon (same grade as the Pretix cover) -->
+    <div class="stage" aria-hidden="true">
+      <picture>
+        <source srcset="media/miguelito-stage.webp" type="image/webp" />
+        <img src="media/miguelito-stage.png" alt="" width="359" height="880" fetchpriority="high" />
+      </picture>
     </div>
 
-    <div class="countdown" id="countdown" aria-label="Countdown to doors">
-      <div><b data-k="d">–</b><i class="mono">Days</i></div>
-      <div><b data-k="h">–</b><i class="mono">Hrs</i></div>
-      <div><b data-k="m">–</b><i class="mono">Min</i></div>
-      <div><b data-k="s">–</b><i class="mono">Sec</i></div>
+    <div class="billing">
+      <h2 class="dj">Miguelito</h2>
+      <p class="dj-tag">Smallest DJ in Europe</p>
+      <p class="when">Fri 19 Feb <i>·</i> 23:30 to 04:00 <i>·</i> Vibes Eindhoven</p>
     </div>
-    <p class="countdown-note mono" id="countdownNote" hidden></p>
   </section>
 
-  <a class="cta" href="https://tickets.ascensionfestival.nl/valentines/" data-track="tickets" data-pos="1">
-    <span><span class="t">Get tickets</span><span class="s">Ascension: Valentines · 18+ · ID required</span></span>
+  <a class="cta" id="mainCta" href="https://tickets.ascensionfestival.nl/valentines/" data-track="tickets" data-pos="1">
+    <span><span class="t">Get tickets</span><span class="s">18+ · ID required</span></span>
     <span class="arrow" aria-hidden="true">→</span>
   </a>
+
+  <div class="countdown" id="countdown" aria-label="Countdown to doors">
+    <div><b data-k="d">–</b><i class="mono">Days</i></div>
+    <div><b data-k="h">–</b><i class="mono">Hrs</i></div>
+    <div><b data-k="m">–</b><i class="mono">Min</i></div>
+    <div><b data-k="s">–</b><i class="mono">Sec</i></div>
+  </div>
+  <p class="countdown-note mono" id="countdownNote" hidden></p>
+
+  <p class="pitch">You asked. <em>We listened.</em><br>Season 2 of the biggest party in Eindhoven.</p>
 
   <button class="rose-card" id="roseCard" type="button" aria-haspopup="dialog" aria-controls="roseDlg">
     <span class="orb"><canvas id="cardCanvas" aria-hidden="true"></canvas></span>
@@ -92,8 +108,6 @@
       <span class="go mono">Send a rose →</span>
     </span>
   </button>
-
-  <div class="mark"><a class="logo-link" href="https://ascensionfestival.nl/" data-track="logo_mark" data-pos="4" aria-label="Ascension Festival website"><img src="media/logo-white.png" alt="Ascension" width="1156" height="193" /></a></div>
 
   <div class="rows rows-plain">
     <a class="row-gallery" href="https://ascensionfestival.nl/gallery" data-track="gallery" data-pos="5">
@@ -107,9 +121,6 @@
 
     <a class="row" href="https://ascensionfestival.nl/events" data-track="events" data-pos="6">
       <span><span class="tt">All events</span><span class="st mono">Season 2 & past shows</span></span><span class="go" aria-hidden="true">→</span>
-    </a>
-    <a class="row" href="https://ascensionfestival.nl/" data-track="website" data-pos="7">
-      <span><span class="tt">Website</span><span class="st mono">ascensionfestival.nl</span></span><span class="go" aria-hidden="true">→</span>
     </a>
     <a class="row" href="https://www.instagram.com/ascensionfestival.nl" data-track="instagram" data-pos="8">
       <span><span class="tt">Instagram</span><span class="st mono">@ascensionfestival.nl</span></span><span class="go" aria-hidden="true">→</span>
@@ -129,6 +140,18 @@
     <p>© <span id="yr">2026</span> Starjungle Entertainment · <a href="https://ascensionfestival.nl/legal" data-track="legal" data-pos="11">Legal & privacy</a></p>
   </footer>
 </main>
+
+<!-- Sticky ticket bar: shown whenever the main ticket button is off screen (linkinbio.js) -->
+<div class="tbar" id="ticketBar" aria-hidden="true" inert>
+  <picture class="tbar-peek" aria-hidden="true">
+    <source srcset="media/miguelito-cupid.webp" type="image/webp" />
+    <img src="media/miguelito-cupid.png" alt="" width="278" height="300" />
+  </picture>
+  <a class="cta tbar-btn" href="https://tickets.ascensionfestival.nl/valentines/" data-track="tickets_sticky" data-pos="sticky">
+    <span><span class="t">Get tickets</span><span class="s">Fri 19 Feb · Vibes Eindhoven</span></span>
+    <span class="arrow" aria-hidden="true">→</span>
+  </a>
+</div>
 
 <!-- Send a rose: corner button -->
 <button class="rose-fab" id="roseFab" type="button" aria-haspopup="dialog" aria-controls="roseDlg">
@@ -186,6 +209,6 @@
 
 <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="js/linkinbio.js?v=2026120501"></script>
+<script type="module" src="js/linkinbio.js?v=2026120706"></script>
 </body>
 </html>

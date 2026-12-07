@@ -41,7 +41,7 @@ img { height: auto; }
 .bg::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #000; opacity: calc(var(--dim, 0) * .7); }
 .bg::after {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.05) 22%, rgba(0,0,0,.25) 45%, rgba(0,0,0,.82) 68%, rgba(0,0,0,.94) 100%);
+  background: linear-gradient(180deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.7) 14%, rgba(0,0,0,.45) 26%, rgba(0,0,0,.1) 38%, rgba(0,0,0,.25) 48%, rgba(0,0,0,.82) 68%, rgba(0,0,0,.94) 100%);
 }
 
 /* ── Layout ─────────────────────────────────────────────────────────────── */
@@ -62,40 +62,33 @@ img { height: auto; }
 
 /* ── Intro ──────────────────────────────────────────────────────────────── */
 .intro { text-align: center; padding-top: 3svh; }
-.lockup {
-  width: min(80vw, 340px); margin: 0 auto;
-  filter: drop-shadow(0 0 5px rgba(255, 255, 255, .45)) drop-shadow(0 0 20px rgba(255, 140, 220, .35));
-}
+.lockup { width: min(84vw, 360px); margin: 0 auto; }
+
+/* Disco logo: the still + a rendered transparent sparkle loop on top */
+.disco { position: relative; }
+.disco .sparkle { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .disco .sparkle { display: none; } }
+
 .logo-link { display: block; width: fit-content; margin: 0 auto; transition: opacity .2s; }
 .logo-link:hover { opacity: .85; }
 .logo-link:focus-visible { outline: 1px solid rgba(255, 255, 255, .6); outline-offset: 6px; border-radius: 4px; }
-.pitch {
-  margin: max(190px, 34svh) 0 0; text-shadow: 0 1px 14px rgba(0, 0, 0, .55); font-weight: 300; font-size: clamp(30px, 9vw, 40px); line-height: 1.08; letter-spacing: -.025em;
-}
-.pitch em { font-style: italic; }
-.pitch-body { margin: 14px auto 0; max-width: 360px; font-weight: 300; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
-.pitch-body strong { font-weight: 600; color: var(--ink); }
+/* Miguelito on the staircase, centred like the Pretix cover. His glow and the
+   fade at his shoes are baked into the image (padding included), so nothing clips it. */
+.stage { position: relative; height: clamp(270px, 42svh, 380px); margin-top: 2px; }
+.stage img { position: absolute; left: 50%; bottom: 0; height: 100%; width: auto; transform: translateX(-50%); }
 
-.facts {
-  display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 26px;
-  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-}
-.facts div { padding: 14px 4px; }
-.facts div + div { border-left: 1px solid var(--rule); }
-.facts b { display: block; font-weight: 400; font-size: 15px; letter-spacing: -.005em; }
-.facts span { display: block; margin-top: 4px; color: var(--ink-3); font-size: 9px; }
-
-/* Countdown: a single quiet line of numbers */
-.countdown { display: flex; justify-content: center; gap: 22px; margin-top: 20px; }
-.countdown div { text-align: center; min-width: 44px; }
-.countdown b { display: block; font-weight: 300; font-size: 30px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.countdown i { display: block; margin-top: 6px; font-style: normal; color: var(--ink-3); font-size: 9px; }
-.countdown-note { margin: 20px 0 0; text-align: center; color: var(--ink-2); }
+/* Billing: same type as the cover (MIGUELITO / SMALLEST DJ IN EUROPE) */
+.billing { position: relative; margin-top: -34px; text-shadow: 0 0 22px rgba(255, 105, 170, .55), 0 2px 8px rgba(25, 0, 25, .85); }
+.dj { margin: 0; font-weight: 600; font-size: clamp(34px, 11vw, 46px); line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: #fff1f5; }
+.dj-tag { margin: 8px 0 0; font-weight: 500; font-size: 10.5px; letter-spacing: .3em; text-transform: uppercase; color: #fff1f5; }
+.when { margin: 16px 0 0; font-weight: 500; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.when i { font-style: normal; margin: 0 .35em; opacity: .6; }
+@media (max-width: 400px) { .when { font-size: 10.5px; letter-spacing: .1em; } .dj-tag { letter-spacing: .24em; } }
 
 /* ── Primary: tickets (white block, like the site's CTA) ───────────────── */
 .cta {
   display: flex; align-items: center; justify-content: space-between;
-  margin-top: 28px; padding: 20px 22px;
+  margin-top: 24px; padding: 20px 22px;
   background: var(--ink); color: #000;
   transition: background .18s, transform .18s;
 }
@@ -104,6 +97,31 @@ img { height: auto; }
 .cta .t { font-weight: 700; font-size: 13px; letter-spacing: .22em; text-transform: uppercase; }
 .cta .s { display: block; margin-top: 4px; font-weight: 500; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
 .cta .arrow { font-size: 20px; }
+
+/* Countdown: a single quiet line of numbers under the button */
+.countdown { display: flex; justify-content: center; gap: 22px; margin-top: 18px; }
+.countdown div { text-align: center; min-width: 40px; }
+.countdown b { display: block; font-weight: 300; font-size: 24px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.countdown i { display: block; margin-top: 5px; font-style: normal; color: var(--ink-3); font-size: 8.5px; }
+.countdown-note { margin: 18px 0 0; text-align: center; color: var(--ink-2); }
+
+.pitch { margin: 30px 0 0; text-align: center; font-weight: 300; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.pitch em { font-style: italic; color: var(--ink); }
+
+/* ── Sticky ticket bar: tickets are always one tap away ──────────────────── */
+.tbar {
+  position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
+  max-width: 480px; margin: 0 auto; padding: 0 12px calc(12px + var(--safe-b));
+  transform: translateY(calc(100% + 110px)); transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+}
+.tbar.show { transform: none; }
+.tbar-btn { position: relative; z-index: 1; margin-top: 0; padding: 16px 20px; box-shadow: 0 -8px 34px rgba(0, 0, 0, .55); }
+/* Cupid Miguelito peeks over the bar: the button hides his lower half */
+.tbar-peek { position: absolute; z-index: 0; right: 50px; bottom: calc(100% - 14px); width: 96px; pointer-events: none; }
+.tbar.show .tbar-peek { animation: peek 3.2s ease-in-out infinite 1s; }
+@keyframes peek { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-3deg); } }
+/* If the rose comes back, keep its corner button above the bar */
+.tbar.show ~ .rose-fab { bottom: calc(96px + var(--safe-b)); }
 
 /* ── Send-a-rose panel (the one place colour lives) ────────────────────── */
 /* Hidden while <body data-rose="off"> */
@@ -130,7 +148,7 @@ img { height: auto; }
 
 /* ── Rows (links) ───────────────────────────────────────────────────────── */
 .rows { margin-top: 26px; border-top: 1px solid var(--rule); }
-.rows-plain { margin-top: 22px; border-top: 0; }
+.rows-plain { margin-top: 40px; border-top: 0; }
 .row {
   display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px;
   width: 100%; padding: 18px 2px;
@@ -169,8 +187,6 @@ img { height: auto; }
 .row-gallery .go { font-size: 17px; opacity: .75; }
 
 /* Section mark: the Ascension logo between hairlines */
-.mark { display: flex; justify-content: center; margin: 44px 0 0; }
-.mark img { height: 22px; width: auto; opacity: .95; }
 
 /* ── Footer ─────────────────────────────────────────────────────────────── */
 .foot { margin-top: 40px; text-align: center; color: var(--ink-3); font-size: 11px; }
