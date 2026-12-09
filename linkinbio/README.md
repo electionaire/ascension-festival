@@ -41,7 +41,7 @@ On localhost nothing goes to GA: events print as `[ga] …` in the console. Rose
 
 ## Collected emails
 
-Every rose sent adds a row to `/home/election/ascension-data/roses.csv`. That's outside every web root, so it can't be downloaded from the site. Get it via cPanel → File Manager.
+Every rose sent adds a row to `/home/ascemrde/ascension-data/roses.csv`. That's outside every web root, so it can't be downloaded from the site. Get it via cPanel → File Manager.
 
 Columns: `sent_at, sender_name, sender_email, sender_optin, recipient_email, note, source, env`
 

@@ -30,7 +30,7 @@ const LIMIT_TO_DAY   = 3;    // roses per recipient per day
 const LIMIT_ALL_DAY  = 400;  // roses in total per day
 const MIN_FILL_MS    = 2500; // faster than this = bot
 // Where roses.csv lives. Default: next to the site folders, outside every web root
-// (/home/election/ascension-data on the cPanel account).
+// (/home/ascemrde/ascension-data on the cPanel account).
 define('DATA_DIR', PHP_SAPI === 'cli-server'
     ? sys_get_temp_dir() . '/ascension-rose-data'
     : dirname(__DIR__, 2) . '/ascension-data');
