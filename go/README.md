@@ -20,7 +20,7 @@ It's plain HTML, CSS and JS with no build step, plus three small PHP endpoints. 
 
 1. **Cloudflare DNS**: add `CNAME go → ascensionfestival.nl`, proxied (orange cloud).
 2. **cPanel → Domains → Create a new domain**: `go.ascensionfestival.nl`. Untick "share document root" and set the document root to `public_html/go`. The existing `.cpanel.yml` already copies this folder there on deploy.
-3. **Video**: `.gitignore` excludes `*.mp4`, so force-add it once: `git add -f go/media/hero.mp4`
+3. **Video**: `.gitignore` excludes `*.mp4`, so force-add them once: `git add -f go/media/hero*.mp4`. There are three encodes of the same 720×1024 clip; the page picks the smallest one the device plays: `hero-av1.mp4` (1.2 MB), `hero-hevc.mp4` (1.4 MB, every iPhone), `hero.mp4` (H.264, 1.6 MB, fallback). After replacing a video or poster, bump its `?v=` in `index.html` (and `css/go.css` for the poster).
 4. **Meta**: in Events Manager, create a dataset (pixel) or use the existing one. Then:
    - Put its ID in `js/track.js` → `metaPixelIds: ['…']`.
    - Generate a Conversions API access token: dataset → Settings → Conversions API → *Generate access token*.

@@ -330,7 +330,11 @@ document.addEventListener('click', (e) => {
   if (!v || reduceMotion || saveData) return;
   v.muted = true; v.defaultMuted = true;
   const start = () => {
-    v.src = v.dataset.src;
+    // Smallest file the device decodes in hardware: AV1 (newest phones, Chrome) → HEVC (every iPhone, Safari) → H.264
+    const can = (c) => v.canPlayType('video/mp4; codecs="' + c + '"') === 'probably';
+    v.src = (v.dataset.av1 && can('av01.0.05M.08')) ? v.dataset.av1
+          : (v.dataset.hevc && can('hvc1.1.6.L93.B0')) ? v.dataset.hevc
+          : v.dataset.src;
     const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
     // iOS Low Power Mode blocks autoplay: start on the first touch instead
     const evs = ['touchstart', 'pointerdown', 'click', 'keydown'];
