@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Ascension: Valentines ft. Miguelito — Tickets</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="description" content="The biggest party in Eindhoven is back for Season 2, with Miguelito, the smallest DJ in Europe. Fri 19 Feb 2027, Vibes Eindhoven." />
+<meta name="theme-color" content="#000000" />
+<!-- Ad landing page: kept out of search results (the main site is the one to rank) -->
+<meta name="robots" content="noindex, follow" />
+<link rel="canonical" href="https://go.ascensionfestival.nl/" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://tickets.ascensionfestival.nl" />
+<link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+<link rel="dns-prefetch" href="https://connect.facebook.net" />
+<link rel="preload" as="image" href="media/hero-poster.webp" type="image/webp" fetchpriority="high" />
+<link rel="preload" as="image" href="media/logo-disco.webp" type="image/webp" />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/go.css?v=2026121002" />
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Ascension Festival" />
+<meta property="og:title" content="Ascension: Valentines ft. Miguelito" />
+<meta property="og:description" content="Fri 19 Feb · Vibes Eindhoven. Presale tickets are on sale now." />
+<meta property="og:url" content="https://go.ascensionfestival.nl/" />
+<meta property="og:image" content="https://go.ascensionfestival.nl/media/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<!-- Consent, GA4, Meta Pixel + Conversions API. Loads first so the visit is counted even on a quick bounce. -->
+<script src="js/track.js?v=2026121002"></script>
+
+<!-- Warm up the ticket shop: Chrome prefetches it as soon as a finger lands on a ticket button -->
+<script type="speculationrules">
+{ "prefetch": [{ "urls": ["https://tickets.ascensionfestival.nl/valentines/"], "eagerness": "moderate" }] }
+</script>
+</head>
+<body data-page="go" data-variant="default">
+
+<div class="bg" aria-hidden="true">
+  <video id="bgVideo" muted loop playsinline preload="none" poster="media/hero-poster.jpg" data-src="media/hero.mp4"></video>
+</div>
+
+<main>
+  <!-- ── 1. Hook: everything needed to buy fits on the first screen ── -->
+  <section class="hero" id="hero">
+    <a class="brand" href="https://ascensionfestival.nl/" data-link="logo" aria-label="Ascension Festival website">
+      <picture>
+        <source srcset="media/logo-disco.webp" type="image/webp" />
+        <img class="lockup" src="media/logo-disco.png" alt="Ascension Valentines" width="760" height="238" />
+      </picture>
+      <img class="sparkle" src="media/logo-disco-sparkle.webp" alt="" aria-hidden="true" width="570" height="179" decoding="async" fetchpriority="low" />
+    </a>
+
+    <div class="hero-copy">
+      <p class="eyebrow mono" data-copy="eyebrow">Season 2 <i>·</i> Fri 19 Feb <i>·</i> Vibes Eindhoven</p>
+      <h1 class="hook" data-copy="hook">The smallest DJ in Europe. <em>Live in Eindhoven.</em></h1>
+      <p class="sub" data-copy="sub">Miguelito headlines the biggest party in Eindhoven. 23:30 to 04:00.</p>
+
+      <div class="offer" id="offer" aria-live="polite">
+        <div class="offer-main">
+          <span class="round mono" data-offer="round">Presale 1</span>
+          <span class="price" data-offer="price">€8.99</span>
+        </div>
+        <p class="offer-note" data-offer="note">The cheapest we'll ever be. Prices go up every round.</p>
+        <div class="meter" id="meter" hidden><span class="meter-bar"><i id="meterFill"></i></span><span class="meter-txt mono" id="meterTxt"></span></div>
+      </div>
+
+      <a class="cta" id="mainCta" href="https://tickets.ascensionfestival.nl/valentines/" data-cta="hero">
+        <span><span class="t" data-cta-label>Get tickets</span><span class="s">18+ · ID required</span></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+
+      <div class="countdown" id="countdown" aria-label="Countdown to doors">
+        <div><b data-k="d">–</b><i class="mono">Days</i></div>
+        <div><b data-k="h">–</b><i class="mono">Hrs</i></div>
+        <div><b data-k="m">–</b><i class="mono">Min</i></div>
+        <div><b data-k="s">–</b><i class="mono">Sec</i></div>
+      </div>
+      <p class="countdown-note mono" id="countdownNote" hidden></p>
+    </div>
+
+    <a class="scroll-hint mono" href="#proof" aria-label="See more">See the last one <span aria-hidden="true">↓</span></a>
+  </section>
+
+  <!-- ── 2. Proof: real photos from Season 1 ── -->
+  <section class="proof" id="proof" data-section="proof">
+    <p class="kicker mono">Season 1</p>
+    <h2 class="h2">This is what <em>Ascension</em> looks like.</h2>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="crowd">
+        <img src="media/crowd-1.webp" alt="" width="480" height="640" loading="lazy" decoding="async" />
+        <img src="media/crowd-2.webp" alt="" width="480" height="640" loading="lazy" decoding="async" />
+        <img src="media/crowd-3.webp" alt="" width="480" height="640" loading="lazy" decoding="async" />
+        <img src="media/crowd-4.webp" alt="" width="480" height="640" loading="lazy" decoding="async" />
+        <img src="media/crowd-5.webp" alt="" width="480" height="640" loading="lazy" decoding="async" />
+        <img src="media/crowd-6.webp" alt="" width="480" height="640" loading="lazy" decoding="async" />
+        <img src="media/crowd-7.webp" alt="" width="480" height="640" loading="lazy" decoding="async" />
+        <img src="media/crowd-8.webp" alt="" width="480" height="640" loading="lazy" decoding="async" />
+      </div>
+    </div>
+    <a class="text-link mono" href="https://ascensionfestival.nl/gallery" data-link="gallery">Full gallery →</a>
+  </section>
+
+  <!-- ── 3. The night, in three lines ── -->
+  <section class="facts" data-section="facts">
+    <ul class="fact-list">
+      <li>
+        <span class="n mono">01</span>
+        <span><b>Miguelito the Cupid</b><small>The smallest DJ in Europe, headlining Valentines.</small></span>
+      </li>
+      <li>
+        <span class="n mono">02</span>
+        <span><b>Fri 19 Feb · 23:30 to 04:00</b><small>Vibes Eindhoven, Lardinoisstraat 8.</small></span>
+      </li>
+      <li>
+        <span class="n mono">03</span>
+        <span><b>You asked. We listened.</b><small>Season 2 of the biggest party in Eindhoven.</small></span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ── 4. Price ladder (filled in from pretix by go.js; hidden if unavailable) ── -->
+  <section class="ladder" id="ladder" data-section="ladder" hidden>
+    <p class="kicker mono">Ticket rounds</p>
+    <h2 class="h2">Every round costs <em>more.</em></h2>
+    <ol class="rounds" id="rounds"></ol>
+  </section>
+
+  <!-- ── 5. Questions that stop people from buying ── -->
+  <section class="faq" data-section="faq">
+    <p class="kicker mono">Good to know</p>
+    <details data-faq="when">
+      <summary>When and where?</summary>
+      <p>Friday 19 February 2027, 23:30 to 04:00, at Vibes Eindhoven, Lardinoisstraat 8, 5611 ZZ Eindhoven. <a href="https://maps.google.com/?q=Vibes+Eindhoven+Lardinoisstraat+8" target="_blank" rel="noopener" data-link="maps">Open in Maps →</a></p>
+    </details>
+    <details data-faq="age">
+      <summary>Is there an age limit?</summary>
+      <p>Yes, 18+. Bring a valid ID: you'll need it at the door.</p>
+    </details>
+    <details data-faq="tickets">
+      <summary>How do I get my ticket?</summary>
+      <p>Checkout takes about a minute. Your ticket arrives by email, so you can show it on your phone at the door.</p>
+    </details>
+    <details data-faq="price">
+      <summary>Will tickets get more expensive?</summary>
+      <p>Yes. Tickets are sold in rounds, and each round costs more than the one before. Presale 1 is the cheapest it will ever be.</p>
+    </details>
+    <details data-faq="miguelito">
+      <summary>Who is Miguelito?</summary>
+      <p>The smallest DJ in Europe, and this year's Cupid. He headlines Ascension: Valentines.</p>
+    </details>
+  </section>
+
+  <!-- ── 6. Last call ── -->
+  <section class="final" id="final" data-section="final">
+    <h2 class="h2">See you on <em>the dancefloor.</em></h2>
+    <a class="cta" id="finalCta" href="https://tickets.ascensionfestival.nl/valentines/" data-cta="final">
+      <span><span class="t" data-cta-label>Get tickets</span><span class="s" data-offer="line">Presale 1 · €8.99</span></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <footer class="foot">
+    <img src="media/starjungle.svg" alt="Starjungle Entertainment" loading="lazy" width="120" height="26" />
+    <p>© <span id="yr">2026</span> Starjungle Entertainment</p>
+    <p class="foot-links">
+      <a href="https://ascensionfestival.nl/" data-link="website">Website</a>
+      <a href="https://www.instagram.com/ascensionfestival.nl" data-link="instagram">Instagram</a>
+      <a href="https://ascensionfestival.nl/legal" data-link="legal">Legal &amp; privacy</a>
+      <button type="button" id="cookieSettings">Cookie settings</button>
+    </p>
+  </footer>
+</main>
+
+<!-- Sticky ticket bar: visible whenever neither ticket button is on screen -->
+<div class="tbar" id="ticketBar" aria-hidden="true" inert>
+  <picture class="tbar-peek" aria-hidden="true">
+    <source srcset="media/miguelito-cupid.webp" type="image/webp" />
+    <img src="media/miguelito-cupid.png" alt="" width="278" height="300" />
+  </picture>
+  <a class="cta tbar-btn" href="https://tickets.ascensionfestival.nl/valentines/" data-cta="sticky">
+    <span><span class="t" data-cta-label>Get tickets</span><span class="s" data-offer="line">Presale 1 · €8.99</span></span>
+    <span class="arrow" aria-hidden="true">→</span>
+  </a>
+</div>
+
+<!-- Cookie consent: small, at the bottom, never covers the ticket button on the first screen -->
+<div class="consent" id="consent" role="region" aria-label="Cookie consent" hidden>
+  <p>We use cookies to measure our ads (Meta, Google). OK? <a href="https://ascensionfestival.nl/legal" target="_blank" rel="noopener">Privacy</a></p>
+  <div class="consent-btns">
+    <button type="button" class="c-no" data-consent="denied">No thanks</button>
+    <button type="button" class="c-yes" data-consent="granted">Accept</button>
+  </div>
+</div>
+
+<script type="module" src="js/go.js?v=2026121002"></script>
+</body>
+</html>

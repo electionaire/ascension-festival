@@ -11,3 +11,4 @@ PHOTOS EDIT/
 .env
 node_modules/
 graphify-out/
+go/config.local.php

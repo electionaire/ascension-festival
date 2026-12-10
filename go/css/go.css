@@ -1,0 +1,240 @@
+/* go.css — Ascension ad landing page
+   Same language as ascensionfestival.nl and linkinbio: black, Montserrat, hairlines,
+   tracked uppercase labels, light headlines, white ticket block. Built for the
+   first screen of an Instagram / Facebook in-app browser (≈ 375 × 620). */
+
+:root {
+  --ink: #fafafa;
+  --ink-2: rgba(250, 250, 250, .74);
+  --ink-3: rgba(250, 250, 250, .5);
+  --rule: rgba(250, 250, 250, .16);
+  --rule-hi: rgba(250, 250, 250, .6);
+  --pink: #ff3d9a;
+  --pink-2: #ff8cc8;
+  --black: #000;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --w: 480px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--black); scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100svh;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  color: var(--ink); background: var(--black);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+img, video { display: block; max-width: 100%; }
+img { height: auto; }
+:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+[hidden] { display: none !important; }
+.mono { font-weight: 500; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; }
+
+/* ── Background: Miguelito live ─────────────────────────────────────────── */
+.bg {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background: #0b0710 url(../media/hero-poster.webp) center 20% / cover no-repeat;
+}
+.bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; opacity: 0; transition: opacity .8s ease; }
+.bg video.is-playing { opacity: 1; }
+.bg::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #000; opacity: calc(var(--dim, 0) * .78); }
+/* Clear at the top (his face), dark where the copy sits */
+.bg::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.05) 16%, rgba(0,0,0,.2) 28%, rgba(0,0,0,.66) 40%, rgba(0,0,0,.9) 58%, #000 100%);
+}
+/* Wide screens: keep the portrait video in a centred column */
+@media (min-width: 700px) {
+  .bg { background-size: auto 100%; }
+  .bg video { width: auto; left: 50%; transform: translateX(-50%); aspect-ratio: 540 / 768; }
+}
+
+main { position: relative; z-index: 2; }
+
+/* ── 1. Hero ────────────────────────────────────────────────────────────── */
+.hero {
+  min-height: 100svh;
+  max-width: var(--w); margin: 0 auto;
+  padding: max(14px, env(safe-area-inset-top)) 20px 18px;
+  display: flex; flex-direction: column;
+}
+.brand { position: relative; display: block; width: min(52vw, 210px); margin: 0 auto; }
+.brand .sparkle { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .brand .sparkle { display: none; } }
+
+/* The copy block sits low, in the thumb zone; the video shows above it */
+.hero-copy { margin-top: auto; padding-top: 28svh; text-align: center; }
+
+.eyebrow { margin: 0; color: var(--ink); font-size: 10.5px; letter-spacing: .18em; text-shadow: 0 1px 10px rgba(0, 0, 0, .9), 0 0 2px rgba(0, 0, 0, .8); }
+.eyebrow i { font-style: normal; margin: 0 .3em; opacity: .6; }
+.hook {
+  margin: 10px 0 0;
+  font-weight: 300; font-size: clamp(29px, 8.6vw, 40px); line-height: 1.06; letter-spacing: -.03em;
+  text-wrap: balance; text-shadow: 0 2px 18px rgba(0, 0, 0, .6);
+}
+.hook em { font-style: italic; color: #fff1f6; }
+.sub { margin: 10px auto 0; max-width: 360px; font-weight: 400; font-size: 14px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+
+/* Offer: round + price, with the scarcity meter when the server sends one */
+.offer {
+  margin-top: 18px; padding: 12px 16px 13px;
+  border: 1px solid rgba(255, 61, 154, .5);
+  background: linear-gradient(110deg, rgba(255, 61, 154, .2), rgba(120, 20, 90, .14) 55%, rgba(0, 0, 0, .45));
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.offer-main { display: flex; align-items: baseline; justify-content: center; gap: 12px; }
+.round { color: var(--pink-2); font-size: 10.5px; }
+.price { font-weight: 600; font-size: 26px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.offer-note { margin: 3px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+.meter { display: grid; gap: 6px; margin-top: 10px; }
+.meter-bar { display: block; height: 3px; background: rgba(250, 250, 250, .16); overflow: hidden; }
+.meter-bar i { display: block; height: 100%; background: var(--pink); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+.meter-txt { font-size: 9.5px; color: var(--pink-2); }
+
+/* Ticket button: the white block, as on the main site */
+.cta {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 12px; padding: 19px 22px; text-align: left;
+  background: var(--ink); color: #000;
+  transition: background .18s, transform .12s;
+}
+.cta:hover { background: #e6e6e6; }
+.cta:active { transform: scale(.985); }
+.cta .t { display: block; font-weight: 700; font-size: 13.5px; letter-spacing: .22em; text-transform: uppercase; }
+.cta .s { display: block; margin-top: 4px; font-weight: 500; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
+.cta .arrow { font-size: 22px; transition: transform .2s; }
+.cta:hover .arrow { transform: translateX(3px); }
+.hero .cta { animation: nudge 5s ease-in-out infinite 3s; }
+@keyframes nudge { 0%, 92%, 100% { transform: none; } 95% { transform: translateY(-3px); } 97% { transform: translateY(1px); } }
+
+.countdown { display: flex; justify-content: center; gap: 22px; margin-top: 14px; }
+.countdown div { text-align: center; min-width: 38px; }
+.countdown b { display: block; font-weight: 300; font-size: 21px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.countdown i { display: block; margin-top: 5px; font-style: normal; color: var(--ink-3); font-size: 8.5px; }
+.countdown-note { margin: 14px 0 0; text-align: center; color: var(--ink-2); }
+
+.scroll-hint { display: block; margin: 16px auto 0; color: var(--ink-3); font-size: 9.5px; text-align: center; }
+.scroll-hint span { display: inline-block; animation: bob 2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(3px); } }
+
+/* Short screens (in-app browsers with toolbars): tighten so the button stays above the fold */
+@media (max-height: 700px) {
+  .hero-copy { padding-top: 18svh; }
+  .brand { width: min(44vw, 170px); }
+  .hook { font-size: clamp(26px, 7.8vw, 34px); }
+  .sub { font-size: 13px; margin-top: 8px; }
+  .offer { margin-top: 12px; padding: 9px 14px 10px; }
+  .price { font-size: 22px; }
+  .cta { padding: 17px 20px; }
+  .countdown { margin-top: 10px; }
+  .countdown b { font-size: 18px; }
+  .scroll-hint { display: none; }
+}
+@media (max-height: 600px) { .sub, .countdown { display: none; } }
+
+/* ── Shared section type ────────────────────────────────────────────────── */
+.proof, .facts, .ladder, .faq, .final, .foot { max-width: var(--w); margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+.kicker { margin: 0; color: var(--pink-2); font-size: 10px; text-align: center; }
+.h2 { margin: 10px 0 0; text-align: center; font-weight: 300; font-size: clamp(26px, 7.4vw, 34px); line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
+.h2 em { font-style: italic; }
+
+/* ── 2. Proof ───────────────────────────────────────────────────────────── */
+.proof { padding-top: 64px; max-width: none; padding-left: 0; padding-right: 0; text-align: center; }
+.marquee { margin-top: 24px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee-track { display: flex; gap: 6px; width: max-content; padding: 0 20px; }
+.marquee-track img { width: 150px; aspect-ratio: 3 / 4; object-fit: cover; flex: none; }
+.marquee-track.run { padding: 0; animation: slide 46s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(calc(-50% - 3px)); } }
+@media (min-width: 700px) { .marquee-track img { width: 200px; } }
+.text-link { display: inline-block; margin-top: 18px; padding-bottom: 3px; border-bottom: 1px solid var(--rule-hi); color: var(--ink-2); font-size: 10px; }
+
+/* ── 3. Facts ───────────────────────────────────────────────────────────── */
+.facts { padding-top: 56px; }
+.fact-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.fact-list li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 18px 2px; border-bottom: 1px solid var(--rule); }
+.fact-list .n { padding-top: 3px; color: var(--ink-3); font-size: 10px; }
+.fact-list b { display: block; font-weight: 500; font-size: 16px; }
+.fact-list small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+
+/* ── 4. Price ladder ────────────────────────────────────────────────────── */
+.ladder { padding-top: 64px; }
+.rounds { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.r { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px; padding: 16px 2px; border-bottom: 1px solid var(--rule); }
+.r-name { font-weight: 500; font-size: 15px; }
+.r-state { font-size: 9px; color: var(--ink-3); }
+.r-price { min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; font-size: 15px; }
+.r-on_sale { background: linear-gradient(90deg, rgba(255, 61, 154, .16), transparent); padding-left: 12px; border-left: 2px solid var(--pink); }
+.r-on_sale .r-state { color: var(--pink-2); }
+.r-sold_out .r-name, .r-sold_out .r-price, .r-ended .r-name, .r-ended .r-price { color: var(--ink-3); text-decoration: line-through; text-decoration-color: rgba(250, 250, 250, .35); }
+.r-upcoming { color: var(--ink-2); }
+
+/* ── 5. FAQ ─────────────────────────────────────────────────────────────── */
+.faq { padding-top: 64px; }
+.faq .kicker { margin-bottom: 18px; }
+.faq details { border-bottom: 1px solid var(--rule); }
+.faq details:first-of-type { border-top: 1px solid var(--rule); }
+.faq summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 18px 2px; cursor: pointer; list-style: none;
+  font-weight: 500; font-size: 15.5px;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; font-weight: 300; font-size: 22px; line-height: 1; transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: -4px 0 18px; padding: 0 2px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.faq details a { border-bottom: 1px solid var(--rule-hi); color: var(--ink); white-space: nowrap; }
+
+/* ── 6. Final ───────────────────────────────────────────────────────────── */
+.final { padding-top: 72px; }
+.final .cta { margin-top: 24px; }
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+.foot { padding-top: 56px; padding-bottom: calc(120px + var(--safe-b)); text-align: center; color: var(--ink-3); font-size: 11px; }
+.foot img { height: 26px; width: auto; margin: 0 auto 16px; opacity: .75; }
+.foot p { margin: 0; letter-spacing: .04em; }
+.foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; margin-top: 10px !important; }
+.foot-links a, .foot-links button { border-bottom: 1px solid rgba(250, 250, 250, .3); font-size: 11px; color: var(--ink-3); }
+
+/* ── Sticky ticket bar ──────────────────────────────────────────────────── */
+.tbar {
+  position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
+  max-width: var(--w); margin: 0 auto; padding: 0 12px calc(12px + var(--safe-b));
+  transform: translateY(calc(100% + 110px)); transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+}
+.tbar.show { transform: none; }
+.tbar-btn { position: relative; z-index: 1; margin-top: 0; padding: 16px 20px; box-shadow: 0 -8px 34px rgba(0, 0, 0, .6); }
+.tbar-peek { position: absolute; z-index: 0; right: 50px; bottom: calc(100% - 14px); width: 92px; pointer-events: none; }
+.tbar.show .tbar-peek { animation: peek 3.2s ease-in-out infinite 1s; }
+@keyframes peek { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-3deg); } }
+
+/* ── Cookie consent ─────────────────────────────────────────────────────── */
+.consent {
+  position: fixed; z-index: 40; left: 0; right: 0; bottom: 0;
+  max-width: var(--w); margin: 0 auto;
+  padding: 12px 14px calc(12px + var(--safe-b));
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
+  background: rgba(12, 12, 12, .94); border-top: 1px solid var(--rule);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  animation: up .35s cubic-bezier(.2, .9, .3, 1) both;
+}
+.consent p { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-2); }
+.consent p a { border-bottom: 1px solid var(--rule-hi); color: var(--ink); }
+.consent-btns { display: flex; gap: 6px; }
+.consent button { padding: 10px 12px; font-weight: 600; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.c-no { color: var(--ink-2); border: 1px solid var(--rule); }
+.c-yes { background: var(--ink); color: #000; }
+/* While the banner is up, the sticky bar sits on top of it */
+.consent-on .tbar { bottom: 64px; }
+/* …and the hero copy moves up, so the banner never covers the ticket button */
+.consent-on .hero { padding-bottom: 82px; }
+@keyframes up { from { transform: translateY(100%); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+}
