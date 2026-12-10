@@ -53,7 +53,7 @@ function config(?string $path = null): mixed
                 'graph_version' => 'v27.0',
                 'test_event_code' => '',    // set while testing, e.g. TEST12345; empty in production
                 'send_in_dev' => false,     // php -S: false = dry run (log only)
-                'custom_events' => ['EngagedVisit', 'ScrollDepth', 'TimeOnPage', 'SectionView', 'FaqOpen', 'CheckoutStep', 'CheckoutComplete', 'CheckoutClosed'],
+                'custom_events' => ['EngagedVisit', 'ScrollDepth', 'TimeOnPage', 'SectionView', 'FaqOpen', 'CheckoutClosed'],
             ],
             'pretix' => [
                 'url' => 'https://pretix.eu',
@@ -70,8 +70,8 @@ function config(?string $path = null): mixed
             'purchase' => [
                 'enabled' => false,         // pretix webhook → Meta Purchase
                 'webhook_key' => '',        // long random string; the webhook URL is /api/pretix?key=<this>
-                'event_name' => 'Purchase', // use e.g. 'TicketPurchaseServer' if pretix's own pixel already sends Purchase
-                'action_source' => 'other', // pretix doesn't share the buyer's browser, so 'website' isn't allowed by Meta
+                'event_name' => 'Purchase', // Meta standard event; same event ID as the go page's browser Purchase
+                'action_source' => 'other', // used when the order didn't come through go (no browser data); otherwise 'website'
                 'consent_question' => '',   // pretix question identifier: only send orders that answered yes ('' = all)
                 'events' => ['valentines'], // pretix event short names to report ('*' = all of the organizer's events)
             ],

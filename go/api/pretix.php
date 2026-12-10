@@ -121,11 +121,31 @@ $user = array_filter([
 ], static fn ($v) => is_array($v) && $v[0] !== '');
 
 // ── Order data ───────────────────────────────────────────────────────────
-$contents = [];
-foreach ($positions as $p) {
-    $id = (string) ($p['item'] ?? '');
-    $contents[$id] ??= ['id' => $id, 'quantity' => 0, 'item_price' => (float) ($p['price'] ?? 0)];
-    $contents[$id]['quantity']++;
+// One product per event (the pretix event short name), as on the go page: content_ids,
+// contents and num_items match the browser's AddToCart / InitiateCheckout / Purchase.
+$tickets = count(array_filter($positions, static fn ($p) => empty($p['addon_to']))) ?: count($positions);
+$orderTotal = round((float) ($o['total'] ?? 0), 2);
+$contents = [['id' => $event, 'quantity' => $tickets, 'item_price' => $tickets ? round($orderTotal / $tickets, 2) : 0]];
+
+// Bought through go.ascensionfestival.nl? Then /api/e kept the buyer's browser identifiers
+// (fbp, fbc, IP, user agent): with those Meta can match the ad click, and 'website' is allowed.
+$browser = null;
+$bf = data_dir() . '/go-orders/' . preg_replace('/[^\w-]/', '', $event) . '-' . $code . '.json';
+if (is_file($bf)) {
+    $b = json_decode((string) file_get_contents($bf), true);
+    if (is_array($b) && ($b['time'] ?? 0) > time() - 7 * 86400 && !empty($b['ua'])) {
+        $browser = $b;
+    }
+}
+if ($browser) {
+    foreach (['fbp' => 'fbp', 'fbc' => 'fbc', 'ip' => 'client_ip_address', 'ua' => 'client_user_agent'] as $from => $to) {
+        if (!empty($browser[$from])) {
+            $user[$to] = $browser[$from];
+        }
+    }
+    if (!empty($browser['external_id'])) {
+        $user['external_id'][] = $browser['external_id'];
+    }
 }
 $paidAt = null;
 foreach ((array) ($o['payments'] ?? []) as $pay) {
@@ -145,16 +165,16 @@ $metaEvent = [
     'event_name' => (string) config('purchase.event_name') ?: 'Purchase',
     'event_time' => min($time, time()),
     'event_id' => 'purchase.' . $event . '.' . $code,
-    'action_source' => (string) config('purchase.action_source') ?: 'other',
-    'event_source_url' => $eventUrl,
+    'action_source' => $browser ? 'website' : ((string) config('purchase.action_source') ?: 'other'),
+    'event_source_url' => $browser['url'] ?? $eventUrl,
     'user_data' => $user,
     'custom_data' => [
-        'value' => round((float) ($o['total'] ?? 0), 2),
+        'value' => $orderTotal,
         'currency' => (string) config('pretix.currency'),
         'content_type' => 'product',
         'content_ids' => [$event],
         'contents' => array_values($contents),
-        'num_items' => count($positions),
+        'num_items' => $tickets,
         'order_id' => $code,
         'event' => $event,
         'sales_channel' => (string) ($o['sales_channel'] ?? ''),

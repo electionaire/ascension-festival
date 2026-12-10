@@ -64,6 +64,14 @@ const fill = (s) => s.replace('{price}', money(offer.price, offer.currency)).rep
 const nice = (n) => (n && n === n.toUpperCase() ? n.toLowerCase().replace(/(^|\s)\p{L}/gu, c => c.toUpperCase()) : n);
 const total = () => Math.round((offer.price || 0) * qty * 100) / 100;
 const buyable = () => !offer.soldOut && !offer.between && offer.price != null;
+const num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 100) / 100 : null; };
+// Meta's product fields, the same in every event and in the pretix webhook's Purchase:
+// one product per event (the pretix event short name), quantity = tickets.
+const product = (n, unitPrice) => ({
+  content_ids: [EVENT.slug], content_type: 'product', content_name: EVENT.name,
+  contents: [{ id: EVENT.slug, quantity: n, item_price: unitPrice ?? offer.price ?? 0 }],
+  currency: offer.currency, ticket_round: offer.round,
+});
 
 function renderCopy() {
   const v = VARIANTS[variantKey];
@@ -176,10 +184,7 @@ Promise.allSettled([products, loadStock()]).then((r) => {
   if (r[0].status === 'rejected') offer.soldOut = false; // pretix unreachable: keep the fallback, the button opens the shop
   renderOffer();
   // ViewContent: the visitor has seen the offer (Meta retargeting + optimisation)
-  AT.track('view_content', {
-    content_ids: [EVENT.slug], content_type: 'product', content_name: EVENT.name,
-    value: offer.price ?? undefined, currency: offer.currency, ticket_round: offer.round,
-  });
+  AT.track('view_content', { ...product(1), value: offer.price ?? undefined });
 });
 
 // ── Quantity stepper ─────────────────────────────────────────────────────
@@ -200,10 +205,13 @@ const checkout = (() => {
   const dlg = $('#checkout'), frame = $('#coFrame'), loading = $('#coLoading'), err = $('#coError');
   const shopOrigin = new URL(EVENT.ticketsUrl).origin;
   const widgetId = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
-  let session = null; // { started, steps, last, done }
+  let session = null; // { started, steps, last, ic, api, done }
 
-  // Hand our cookie choice to pretix, so its own tracking (if on) doesn't ask again
-  const consentValue = () => ({ granted: 'facebook,google_analytics,google_ads', denied: 'none' }[AT.consent.get()] || '');
+  // Our cookie choice goes to pretix so it doesn't ask again. Meta ('facebook') is left out on
+  // purpose: this page sends the checkout's Meta events itself (pixel + Conversions API, one
+  // event ID each), so pretix's copy of the same pixel stays quiet inside this window and
+  // nothing is counted twice. Visitors who haven't chosen yet get pretix's own banner.
+  const consentValue = () => ({ granted: 'google_analytics,google_ads', denied: 'none' }[AT.consent.get()] || '');
   const passParams = () => {
     const p = new URLSearchParams(location.search);
     [...p.keys()].forEach(k => { if (!k.startsWith('utm_') && k !== 'gclid' && k !== '_gl') p.delete(k); });
@@ -258,7 +266,13 @@ const checkout = (() => {
     try {
       // No live product (pretix unreachable, between rounds, sold out): the shop page itself, in the sheet
       const extra = passParams();
-      frame.src = itemId ? await createCart(itemId, qty) : `${EVENT.ticketsUrl}?iframe=1&locale=en${extra ? `&${extra}` : ''}`;
+      if (itemId) {
+        const src = await createCart(itemId, qty);
+        AT.track('add_to_cart', { ...product(qty), value: total(), cta: source });
+        frame.src = src;
+      } else {
+        frame.src = `${EVENT.ticketsUrl}?iframe=1&locale=en${extra ? `&${extra}` : ''}`;
+      }
     } catch (e) {
       if (AT.debug) console.log('[go] checkout fallback', e);
       AT.track('checkout_error', { reason: String(e.message || 'error').slice(0, 60) });
@@ -271,22 +285,57 @@ const checkout = (() => {
     }
   }
 
-  frame.addEventListener('load', () => { if (frame.getAttribute('src')) show('frame'); });
+  // InitiateCheckout normally comes from pretix (below). If pretix's tracking says nothing
+  // within a few seconds of the checkout showing, send it from what we know.
+  const initiate = (data) => {
+    if (!session || session.ic) return;
+    session.ic = true;
+    AT.track('initiate_checkout', data || { ...product(qty), value: total(), num_items: qty });
+  };
+  frame.addEventListener('load', () => {
+    if (!frame.getAttribute('src')) return;
+    show('frame');
+    if (session && offer.id) setTimeout(() => initiate(), 4000);
+  });
 
-  // pretix tells the parent page each step's title: the funnel inside checkout
+  // pretix's tracking inside the checkout ('pretix:tracking' messages, GA4 ecommerce format)
+  // → Meta standard events with Meta's parameters
+  function onPretix(d) {
+    if (!Array.isArray(d) || d[0] !== 'event' || !d[2] || typeof d[2] !== 'object') return;
+    const ev = d[1], p = d[2];
+    const items = Array.isArray(p.items) ? p.items : [];
+    const n = items.reduce((t, i) => t + (parseInt(i && i.quantity, 10) || 0), 0) || qty;
+    const value = num(p.value) ?? total();
+    const base = { ...product(n, Math.round((value / n) * 100) / 100), value, num_items: n };
+    if (/^[A-Z]{3}$/.test(p.currency)) base.currency = p.currency;
+    if (ev === 'begin_checkout') {
+      initiate(base);
+    } else if (ev === 'add_payment_info' && !session.api) {
+      session.api = true;
+      AT.track('add_payment_info', { ...base, payment_type: String(p.payment_type || '').trim().slice(0, 40) });
+    } else if (ev === 'purchase') {
+      const code = String(p.transaction_id || '').trim().toUpperCase();
+      if (!/^[A-Z0-9]{3,16}$/.test(code)) return;
+      session.done = true;
+      // Once per order, even if the confirmation page is shown again
+      const key = `asc_purchase_${EVENT.slug}_${code}`;
+      try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (_) { /* private mode: Meta dedupes on the event ID anyway */ }
+      AT.track('purchase', { ...base, order_id: code }, { eventId: `purchase.${EVENT.slug}.${code}` });
+      AT.flush();
+    }
+  }
+
   addEventListener('message', (e) => {
-    if (e.origin !== shopOrigin || !e.data || e.data.type !== 'pretix:widget:title' || !session) return;
+    if (e.origin !== shopOrigin || !e.data || !session) return;
+    if (e.data.type === 'pretix:tracking') { onPretix(e.data.data); return; }
+    if (e.data.type !== 'pretix:widget:title') return;
+    // pretix tells the parent page each step's title: the funnel inside checkout (GA)
     frame.title = e.data.title || 'Ticket checkout';
     const title = String(e.data.title || '').split('::')[0].trim().slice(0, 60);
     if (!title || title === session.last) return;
     session.last = title;
     session.steps++;
     AT.track('checkout_step', { step: title, step_number: session.steps });
-    // pretix's order page after the last step: the order exists (payment may still be running)
-    if (!session.done && session.steps > 1 && /order|thank|bestelling|bedankt/i.test(title)) {
-      session.done = true;
-      AT.track('checkout_complete', { value: total(), currency: offer.currency, num_items: qty });
-    }
   });
 
   dlg.addEventListener('close', () => {
@@ -301,20 +350,18 @@ const checkout = (() => {
   return { start };
 })();
 
-// ── Ticket buttons: InitiateCheckout (browser + server, deduplicated) → embedded checkout ──
+// ── Ticket buttons → embedded checkout ───────────────────────────────────
+// Meta funnel from here: AddToCart (tickets reserved) → InitiateCheckout (pretix checkout
+// open) → AddPaymentInfo → Purchase, each sent by browser + server with one event ID.
 const startedAt = performance.now();
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-cta]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return; // new-tab clicks keep the plain link
   e.preventDefault();
-  AT.track('initiate_checkout', {
-    content_ids: [EVENT.slug], content_type: 'product', content_name: EVENT.name,
-    value: offer.price != null ? total() : undefined, currency: offer.currency, num_items: qty,
-    ticket_round: offer.round, cta: a.dataset.cta,
-    seconds_on_page: Math.round((performance.now() - startedAt) / 1000),
-    sold_out: offer.soldOut || undefined,
+  AT.track('ticket_tap', {
+    cta: a.dataset.cta, value: offer.price != null ? total() : undefined, currency: offer.currency, quantity: qty,
+    ticket_round: offer.round, seconds_on_page: Math.round((performance.now() - startedAt) / 1000),
   });
-  AT.flush();
   checkout.start(a.dataset.cta);
 });
 
@@ -332,8 +379,8 @@ document.addEventListener('click', (e) => {
   const start = () => {
     // Smallest file the device decodes in hardware: AV1 (newest phones, Chrome) → HEVC (every iPhone, Safari) → H.264
     const can = (c) => v.canPlayType('video/mp4; codecs="' + c + '"') === 'probably';
-    v.src = (v.dataset.av1 && can('av01.0.05M.08')) ? v.dataset.av1
-          : (v.dataset.hevc && can('hvc1.1.6.L93.B0')) ? v.dataset.hevc
+    v.src = (v.dataset.av1 && can('av01.0.08M.08')) ? v.dataset.av1
+          : (v.dataset.hevc && can('hvc1.1.6.L120.B0')) ? v.dataset.hevc
           : v.dataset.src;
     const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
     // iOS Low Power Mode blocks autoplay: start on the first touch instead

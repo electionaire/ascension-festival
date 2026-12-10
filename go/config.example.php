@@ -34,8 +34,8 @@ return [
         'enabled' => false,
         // A long random string, e.g. `openssl rand -hex 24`. Webhook URL: https://go.ascensionfestival.nl/api/pretix?key=<this>
         'webhook_key' => '',
-        // If pretix's own Meta pixel also sends Purchase from its thank-you page, rename this one
-        // (e.g. 'TicketPurchaseServer') so the two aren't counted twice.
+        // Keep 'Purchase': it uses the same event ID as the go page's browser Purchase
+        // (purchase.<event>.<ORDER CODE>), so Meta merges them into one.
         'event_name' => 'Purchase',
         // Identifier of a pretix yes/no question like "Ascension may use my order to measure its ads".
         // Set it to only report buyers who said yes. '' = report every paid order.

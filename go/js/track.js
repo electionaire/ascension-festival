@@ -1,11 +1,15 @@
 // track.js — consent, GA4, Meta Pixel + Conversions API for go.ascensionfestival.nl
 //
 // One call sends an event everywhere it should go:
-//   AT.track('initiate_checkout', { value: 8.99, currency: 'EUR', cta: 'hero' })
+//   AT.track('initiate_checkout', { value: 17.98, currency: 'EUR', contents: [...] })
 //     → Meta Pixel (browser)  fbq('track', 'InitiateCheckout', …, { eventID })
 //     → Meta Conversions API  POST /api/e  (same event_id, so Meta counts it once)
-//     → GA4                   gtag('event', 'begin_checkout', …)
+//     → GA4                   gtag('event', 'begin_checkout', { items: [...] })
 // The EVENTS table below says which names each event gets on each side.
+//
+// Meta standard events use Meta's own parameter names and types: value (number),
+// currency (ISO 4217), content_ids, content_type 'product', contents [{ id, quantity,
+// item_price }], num_items, order_id. GA4 gets the same data as its ecommerce items.
 //
 // Consent (EU / Dutch Telecommunicatiewet): nothing goes to Meta and no marketing
 // cookies are set until the visitor taps "Accept". Events from before that are held
@@ -33,24 +37,31 @@
   };
 
   // Event key → name per destination. custom: Meta trackCustom instead of a standard event.
-  // ga: null = not sent to GA (GA records page_view itself).
+  // ga: null = not sent to GA (GA records page_view itself). meta: null = GA only.
   var EVENTS = {
+    // Meta standard events: the funnel ads optimise on
     page_view:         { meta: 'PageView',         ga: null },
-    view_content:      { meta: 'ViewContent',      ga: 'view_item' },
+    view_content:      { meta: 'ViewContent',      ga: 'view_item' },        // offer shown
+    add_to_cart:       { meta: 'AddToCart',        ga: 'add_to_cart' },      // tickets reserved on pretix
+    initiate_checkout: { meta: 'InitiateCheckout', ga: 'begin_checkout' },   // pretix checkout opened
+    add_payment_info:  { meta: 'AddPaymentInfo',   ga: 'add_payment_info' }, // payment method chosen
+    purchase:          { meta: 'Purchase',         ga: 'purchase' },         // order placed (pretix confirmation)
+    // Meta custom events: audiences and reporting
     engaged:           { meta: 'EngagedVisit',     ga: 'engaged_visit', custom: true },
     scroll:            { meta: 'ScrollDepth',      ga: 'scroll_depth',  custom: true },
     time_on_page:      { meta: 'TimeOnPage',       ga: 'time_on_page',  custom: true },
     section_view:      { meta: 'SectionView',      ga: 'section_view',  custom: true },
     faq_open:          { meta: 'FaqOpen',          ga: 'faq_open',      custom: true },
+    checkout_closed:   { meta: 'CheckoutClosed',   ga: 'checkout_closed', custom: true }, // left without buying
+    // GA only
+    ticket_tap:        { meta: null,               ga: 'ticket_tap' },
     quantity:          { meta: null,               ga: 'select_quantity' },
-    initiate_checkout: { meta: 'InitiateCheckout', ga: 'begin_checkout' },
-    checkout_step:     { meta: 'CheckoutStep',     ga: 'checkout_progress', custom: true },
-    checkout_complete: { meta: 'CheckoutComplete', ga: 'checkout_complete', custom: true },
-    checkout_closed:   { meta: 'CheckoutClosed',   ga: 'checkout_closed',   custom: true },
+    checkout_step:     { meta: null,               ga: 'checkout_progress' },
     checkout_error:    { meta: null,               ga: 'checkout_error' },
     link_click:        { meta: null,               ga: 'link_click' },
     consent:           { meta: null,               ga: 'consent_choice' },
   };
+  var META_KEYS = ['content_ids', 'content_type', 'contents', 'content_name', 'num_items', 'order_id'];
 
   var host = location.hostname;
   var isLocal = /^(localhost|127\.|0\.0\.0\.0|\[::1\]|.*\.local$|.*\.test$)/.test(host);
@@ -239,10 +250,14 @@
     if (page && page.variant) ctx.variant = page.variant;
     Object.keys(data).forEach(function (k) { if (data[k] !== undefined && data[k] !== null && data[k] !== '') ctx[k] = data[k]; });
 
-    // GA4
+    // GA4: Meta's product fields become GA4 ecommerce items
     if (def.ga) {
       var g = Object.assign({ page_type: CFG.contentGroup }, ctx);
-      if (Array.isArray(g.content_ids)) { g.items = g.content_ids.map(function (id) { return { item_id: id, item_name: data.content_name || id, price: data.value, quantity: data.num_items || 1 }; }); delete g.content_ids; }
+      if (Array.isArray(data.contents)) {
+        g.items = data.contents.map(function (c) { return { item_id: c.id, item_name: data.content_name || c.id, item_variant: data.ticket_round, price: c.item_price, quantity: c.quantity }; });
+      }
+      if (data.order_id) g.transaction_id = data.order_id;
+      META_KEYS.forEach(function (k) { delete g[k]; });
       if (isLocal) log('ga', def.ga, g);
       else try { gtag('event', def.ga, g); } catch (e) {}
       if (debug && !isLocal) log('ga', def.ga, g);
@@ -250,7 +265,10 @@
 
     // Meta
     if (!def.meta || consent === 'denied') return;
-    var ev = { name: def.meta, custom: !!def.custom, id: key + '.' + rand(8), time: Math.floor(Date.now() / 1000), url: cleanUrl(), data: ctx };
+    // A fixed event ID (Purchase: purchase.<event>.<order code>) lets Meta merge the browser
+    // event, this page's server copy and the pretix webhook's server copy into one.
+    var eid = opts.eventId && /^[a-z_]{2,30}\.[\w.-]{4,80}$/.test(opts.eventId) ? opts.eventId : key + '.' + rand(8);
+    var ev = { name: def.meta, custom: !!def.custom, id: eid, time: Math.floor(Date.now() / 1000), url: cleanUrl(), data: ctx };
     if (consent === 'granted') {
       (idsReady || prepareIds()).then(function () { sendMeta(ev); });
     } else if (held.length < 60) {

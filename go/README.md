@@ -20,7 +20,7 @@ It's plain HTML, CSS and JS with no build step, plus three small PHP endpoints. 
 
 1. **Cloudflare DNS**: add `CNAME go → ascensionfestival.nl`, proxied (orange cloud).
 2. **cPanel → Domains → Create a new domain**: `go.ascensionfestival.nl`. Untick "share document root" and set the document root to `public_html/go`. The existing `.cpanel.yml` already copies this folder there on deploy.
-3. **Video**: `.gitignore` excludes `*.mp4`, so force-add them once: `git add -f go/media/hero*.mp4`. There are three encodes of the same 720×1024 clip; the page picks the smallest one the device plays: `hero-av1.mp4` (1.2 MB), `hero-hevc.mp4` (1.4 MB, every iPhone), `hero.mp4` (H.264, 1.6 MB, fallback). After replacing a video or poster, bump its `?v=` in `index.html` (and `css/go.css` for the poster).
+3. **Video**: `.gitignore` excludes `*.mp4`, so force-add them once: `git add -f go/media/hero*.mp4`. There are three encodes of the same full-resolution 1080×1536 clip, lightly sharpened; the page picks the smallest one the device plays: `hero-av1.mp4` (2.3 MB), `hero-hevc.mp4` (2.8 MB, every iPhone), `hero.mp4` (H.264, 3.8 MB, fallback). If you swap the clip, update the codec strings in `heroVideo()` in `js/go.js` to the new files' levels. After replacing a video or poster, bump its `?v=` in `index.html` (and `css/go.css` for the poster).
 4. **Meta**: in Events Manager, create a dataset (pixel) or use the existing one. Then:
    - Put its ID in `js/track.js` → `metaPixelIds: ['…']`.
    - Generate a Conversions API access token: dataset → Settings → Conversions API → *Generate access token*.
@@ -79,20 +79,24 @@ Payment, the order and the ticket email all stay with pretix. Our cookie choice 
 
 ## Meta: what gets sent
 
-| Event | Type | When | Notable parameters |
+Standard events use Meta's own names and parameters, so they can be used for optimisation as they are. Every product field is the same in every event and in the pretix webhook: `content_ids: ['valentines']`, `content_type: 'product'`, `contents: [{ id: 'valentines', quantity, item_price }]`, `currency: 'EUR'`, `value` as a number.
+
+| Event | Type | When | Parameters besides the product fields |
 |---|---|---|---|
 | `PageView` | standard | page load | ad attribution (below) |
-| `ViewContent` | standard | offer shown | `content_ids: ['valentines']`, `value`, `currency`, `ticket_round` |
+| `ViewContent` | standard | offer shown | `value` (one ticket), `ticket_round` |
+| `AddToCart` | standard | tickets reserved on pretix after a ticket button | `value` (total), `cta` (hero/sticky/final) |
+| `InitiateCheckout` | standard | pretix checkout open (pretix's own `begin_checkout`) | `value`, `num_items` |
+| `AddPaymentInfo` | standard | payment method chosen in pretix | `value`, `payment_type` |
+| `Purchase` | standard | order placed: pretix's confirmation inside the checkout window | `value` (order total), `num_items`, `order_id`; event ID `purchase.valentines.<ORDER CODE>` |
 | `EngagedVisit` | custom | 10 s of attention + scroll or tap (once) | `seconds`, `scroll` |
 | `ScrollDepth` | custom | 50% and 90% | `percent` |
 | `TimeOnPage` | custom | 30 s and 60 s visible | `seconds` |
 | `SectionView` | custom | proof / facts / ladder / faq / final seen | `section` |
 | `FaqOpen` | custom | a question opened | `question` |
-| `InitiateCheckout` | standard | any ticket button | `value`, `currency`, `num_items`, `ticket_round`, `cta` (hero/sticky/final), `seconds_on_page` |
-| `CheckoutStep` | custom | each pretix step inside the checkout | `step`, `step_number` |
-| `CheckoutComplete` | custom | pretix shows the order / thank-you page | `value`, `num_items` |
-| `CheckoutClosed` | custom | checkout closed before finishing | `last_step`, `seconds` |
-| `Purchase` | standard | pretix order paid (server only) | `value` (order total), `num_items`, `contents`, `order_id` |
+| `CheckoutClosed` | custom | checkout window closed before an order | `last_step`, `seconds` |
+
+GA4 gets the same funnel as ecommerce events (`view_item`, `add_to_cart`, `begin_checkout`, `add_payment_info`, `purchase` with `transaction_id`), plus `ticket_tap`, `checkout_progress` (each pretix step) and `checkout_closed`.
 
 Every browser event also carries the ad attribution: `utm_*`, `campaign_id`, `adset_id`, `ad_id`, `placement`, `site`, `variant` and `click` (meta/google/tiktok).
 
@@ -105,30 +109,29 @@ Every browser event also carries the ad attribution: `utm_*`, `campaign_id`, `ad
 
 ### Purchase (pretix → Meta)
 
-The purchase happens on pretix, not on this page, so there are two ways to give Meta the `Purchase`. Use one of them, or both with different names.
+pretix has the same pixel (1163673416533126) set up in its tracking settings. On its own shop it sends `PageView`, `InitiateCheckout` (without value) and `Purchase`. Its events show up in Events Manager with event IDs starting `ob3_plugin-set`.
 
-1. **pretix's own Meta integration**, recommended if your pretix plan has it. It fires `Purchase` in the browser on the thank-you page. Because this page already set `_fbp` and `_fbc` on `.ascensionfestival.nl`, Meta links it to the same visitor and the same ad click. pretix shows its own cookie banner for it.
-2. **The webhook here** (`/api/pretix`), server-side. Set it up like this:
+**Inside the go checkout window, this page sends those events instead.** pretix passes its checkout events to the page (`begin_checkout`, `add_payment_info`, `purchase` with the order code and total). The page turns them into Meta standard events and sends each one from the browser and from the server under one event ID. pretix is given the visitor's cookie choice without Meta, so its copy of the pixel stays quiet in the window and nothing is counted twice. People who buy on tickets.ascensionfestival.nl directly are still tracked by pretix's pixel.
+
+Keep the pixel in pretix's tracking settings: that is what makes pretix pass its checkout events to the page. Visitors who haven't answered the cookie banner on this page get pretix's own banner in the checkout; if they accept there, pretix's pixel sends their events.
+
+**Checks on Purchase** (`/api/e`): the event ID must be `purchase.<event>.<ORDER CODE>`, with value and currency. With a pretix API token the order is looked up first: the real total and ticket count are sent, and unknown, cancelled and test-mode orders are dropped.
+
+**The webhook** (`/api/pretix`, optional, the most complete Purchase): when pretix marks an order paid, the server sends `Purchase` with the **same event ID**, so Meta merges it with the browser's. It adds the buyer's email, phone, name, postcode, city and country, SHA-256 hashed. If the order came through go, `/api/e` kept the buyer's browser identifiers (fbp, fbc, IP, user agent) for 7 days, and the webhook adds them and sends as `website`. Otherwise it sends as `other`. Set it up like this:
    - Set `purchase.enabled = true` and a long random `purchase.webhook_key` (`openssl rand -hex 24`).
    - pretix → Organizer *starjungle* → Webhooks → Create:
      - URL: `https://go.ascensionfestival.nl/api/pretix?key=<webhook_key>`
      - Events: Valentines, or all events
      - Action types: **Order marked as paid**
 
-   **What it sends:** each paid order once, with the order total, tickets, and the buyer's email, phone, name, postcode, city and country, SHA-256 hashed. Test-mode and cancelled orders are skipped.
-
-   **Limits:** pretix doesn't share the buyer's browser, so Meta requires `action_source: other` instead of `website`. Meta matches it by the hashed customer data only.
-
-**If you use both**, rename the webhook's event so purchases aren't counted twice: `purchase.event_name = 'TicketPurchaseServer'`.
-
 **Consent for purchases:** sharing hashed buyer data with Meta for ad measurement is personal data processing, so mention it in the privacy policy. The cleanest setup is a yes/no question in the pretix checkout, for example "Ascension may use my order to measure its ads". Put its identifier in `purchase.consent_question`, and only buyers who said yes are reported.
 
 ### Suggested setup in Ads Manager
 
-- **Optimise for** `Purchase` once it has around 50 a week. Until then, use `InitiateCheckout`.
+- **Optimise for** `Purchase` once it has around 50 a week. Until then, use `InitiateCheckout` or `AddToCart`.
 - **Custom conversions** (Events Manager → Custom conversions):
-  - "Ticket click from Stories": `InitiateCheckout` where `placement` contains `stories`.
-  - Per copy variant: `InitiateCheckout` where `variant` = `price`.
+  - "Tickets reserved from Stories": `AddToCart` where `placement` contains `stories`.
+  - Per copy variant: `Purchase` where `variant` = `price`.
 - **Retargeting audiences** (Audiences → Custom audience → Website):
   - Hot: `InitiateCheckout` in the last 7 days, excluding `Purchase`. Message: "Still thinking? Presale ends soon."
   - Warm: `EngagedVisit` or `ScrollDepth` ≥ 50 in the last 14 days, excluding `InitiateCheckout`.
