@@ -53,11 +53,19 @@ Match the headline to the ad, so the page continues what the viewer just saw:
 | `?v=` | Headline |
 |---|---|
 | *(none)* or `miguelito` | The smallest DJ in Europe. *Live in Eindhoven.* |
-| `season2` | You asked. *We listened.* |
 | `valentines` / `date` | Bring your Valentine. *Or find one.* |
 | `price` / `presale` | €8.99. *The cheapest we'll ever be.* While the first round is on sale; after that, "{Round}: {price}. *Before it goes up again.*" |
 
 Add or edit them in `VARIANTS` in `js/go.js`. Only these fixed texts can appear: nothing from the URL is put on the page.
+
+## Checkout on the page
+
+The ticket buttons don't leave the page. The visitor picks a quantity (1–10) in the offer box, taps the button, and the page:
+
+1. reserves the cart straight on pretix (the same call pretix's own widget uses, without loading its 250 KB script);
+2. opens pretix's checkout in a sheet over the page (full screen on phones, a centred window on desktop), already on the contact-details step.
+
+Payment, the order and the ticket email all stay with pretix. Our cookie choice is passed along, so pretix only shows its own cookie banner when the visitor hasn't chosen on this page. If the reservation fails (sold out, network), the sheet shows pretix's message and a link to the shop. A Ctrl/Cmd-click on a button still opens the normal shop.
 
 ## Live ticket round
 
@@ -81,6 +89,9 @@ Add or edit them in `VARIANTS` in `js/go.js`. Only these fixed texts can appear:
 | `SectionView` | custom | proof / facts / ladder / faq / final seen | `section` |
 | `FaqOpen` | custom | a question opened | `question` |
 | `InitiateCheckout` | standard | any ticket button | `value`, `currency`, `num_items`, `ticket_round`, `cta` (hero/sticky/final), `seconds_on_page` |
+| `CheckoutStep` | custom | each pretix step inside the checkout | `step`, `step_number` |
+| `CheckoutComplete` | custom | pretix shows the order / thank-you page | `value`, `num_items` |
+| `CheckoutClosed` | custom | checkout closed before finishing | `last_step`, `seconds` |
 | `Purchase` | standard | pretix order paid (server only) | `value` (order total), `num_items`, `contents`, `order_id` |
 
 Every browser event also carries the ad attribution: `utm_*`, `campaign_id`, `adset_id`, `ad_id`, `placement`, `site`, `variant` and `click` (meta/google/tiktok).

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <title>Ascension: Valentines ft. Miguelito — Tickets</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<meta name="description" content="The biggest party in Eindhoven is back for Season 2, with Miguelito, the smallest DJ in Europe. Fri 19 Feb 2027, Vibes Eindhoven." />
+<meta name="description" content="The biggest party in Eindhoven, with Miguelito, the smallest DJ in Europe. Fri 19 Feb 2027, 23:30 to 04:00, Vibes Eindhoven." />
 <meta name="theme-color" content="#000000" />
 <!-- Ad landing page: kept out of search results (the main site is the one to rank) -->
 <meta name="robots" content="noindex, follow" />
@@ -13,12 +13,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preconnect" href="https://tickets.ascensionfestival.nl" />
+<link rel="preconnect" href="https://tickets.ascensionfestival.nl" crossorigin />
 <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 <link rel="dns-prefetch" href="https://connect.facebook.net" />
 <link rel="preload" as="image" href="media/hero-poster.webp" type="image/webp" fetchpriority="high" />
 <link rel="preload" as="image" href="media/logo-disco.webp" type="image/webp" />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/go.css?v=2026121002" />
+<link rel="stylesheet" href="css/go.css?v=2026121101" />
 
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
@@ -35,7 +36,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 
 <!-- Consent, GA4, Meta Pixel + Conversions API. Loads first so the visit is counted even on a quick bounce. -->
-<script src="js/track.js?v=2026121002"></script>
+<script src="js/track.js?v=2026121101"></script>
 
 <!-- Warm up the ticket shop: Chrome prefetches it as soon as a finger lands on a ticket button -->
 <script type="speculationrules">
@@ -45,7 +46,7 @@
 <body data-page="go" data-variant="default">
 
 <div class="bg" aria-hidden="true">
-  <video id="bgVideo" muted loop playsinline preload="none" poster="media/hero-poster.jpg" data-src="media/hero.mp4"></video>
+  <video id="bgVideo" muted loop playsinline preload="none" poster="media/hero-poster.jpg" data-src="media/hero.mp4?v=2"></video>
 </div>
 
 <main>
@@ -60,22 +61,30 @@
     </a>
 
     <div class="hero-copy">
-      <p class="eyebrow mono" data-copy="eyebrow">Season 2 <i>·</i> Fri 19 Feb <i>·</i> Vibes Eindhoven</p>
+      <p class="eyebrow mono" data-copy="eyebrow">Fri 19 Feb <i>·</i> Vibes Eindhoven</p>
       <h1 class="hook" data-copy="hook">The smallest DJ in Europe. <em>Live in Eindhoven.</em></h1>
       <p class="sub" data-copy="sub">Miguelito headlines the biggest party in Eindhoven. 23:30 to 04:00.</p>
 
+      <!-- Ticket picker: live from pretix; the button opens pretix's checkout right on this page -->
       <div class="offer" id="offer" aria-live="polite">
         <div class="offer-main">
-          <span class="round mono" data-offer="round">Presale 1</span>
-          <span class="price" data-offer="price">€8.99</span>
+          <div class="offer-what">
+            <span class="round mono" data-offer="round">Presale 1</span>
+            <span class="price" data-offer="price">€8.99</span>
+          </div>
+          <div class="qty" id="qtyBox" role="group" aria-label="Number of tickets" hidden>
+            <button type="button" class="qty-btn" data-qty="-1" aria-label="One ticket less">−</button>
+            <output id="qty">1</output>
+            <button type="button" class="qty-btn" data-qty="1" aria-label="One ticket more">+</button>
+          </div>
         </div>
         <p class="offer-note" data-offer="note">The cheapest we'll ever be. Prices go up every round.</p>
         <div class="meter" id="meter" hidden><span class="meter-bar"><i id="meterFill"></i></span><span class="meter-txt mono" id="meterTxt"></span></div>
       </div>
 
       <a class="cta" id="mainCta" href="https://tickets.ascensionfestival.nl/valentines/" data-cta="hero">
-        <span><span class="t" data-cta-label>Get tickets</span><span class="s">18+ · ID required</span></span>
-        <span class="arrow" aria-hidden="true">→</span>
+        <span><span class="t" data-cta-label>Get tickets</span><span class="s">18+ · ID required · Secure checkout</span></span>
+        <span class="cta-end"><span class="total" data-total></span><span class="arrow" aria-hidden="true">→</span></span>
       </a>
 
       <div class="countdown" id="countdown" aria-label="Countdown to doors">
@@ -87,12 +96,12 @@
       <p class="countdown-note mono" id="countdownNote" hidden></p>
     </div>
 
-    <a class="scroll-hint mono" href="#proof" aria-label="See more">See the last one <span aria-hidden="true">↓</span></a>
+    <a class="scroll-hint mono" href="#proof" aria-label="See more">See more <span aria-hidden="true">↓</span></a>
   </section>
 
-  <!-- ── 2. Proof: real photos from Season 1 ── -->
+  <!-- ── 2. Proof: real photos from past nights ── -->
   <section class="proof" id="proof" data-section="proof">
-    <p class="kicker mono">Season 1</p>
+    <p class="kicker mono">Past nights</p>
     <h2 class="h2">This is what <em>Ascension</em> looks like.</h2>
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track" id="crowd">
@@ -122,7 +131,7 @@
       </li>
       <li>
         <span class="n mono">03</span>
-        <span><b>You asked. We listened.</b><small>Season 2 of the biggest party in Eindhoven.</small></span>
+        <span><b>Valentines edition</b><small>Bring your Valentine, or find one on the dancefloor.</small></span>
       </li>
     </ul>
   </section>
@@ -163,8 +172,8 @@
   <section class="final" id="final" data-section="final">
     <h2 class="h2">See you on <em>the dancefloor.</em></h2>
     <a class="cta" id="finalCta" href="https://tickets.ascensionfestival.nl/valentines/" data-cta="final">
-      <span><span class="t" data-cta-label>Get tickets</span><span class="s" data-offer="line">Presale 1 · €8.99</span></span>
-      <span class="arrow" aria-hidden="true">→</span>
+      <span><span class="t" data-cta-label>Get tickets</span><span class="s" data-offer="line">Presale 1 · €8.99 each</span></span>
+      <span class="cta-end"><span class="total" data-total></span><span class="arrow" aria-hidden="true">→</span></span>
     </a>
   </section>
 
@@ -187,10 +196,28 @@
     <img src="media/miguelito-cupid.png" alt="" width="278" height="300" />
   </picture>
   <a class="cta tbar-btn" href="https://tickets.ascensionfestival.nl/valentines/" data-cta="sticky">
-    <span><span class="t" data-cta-label>Get tickets</span><span class="s" data-offer="line">Presale 1 · €8.99</span></span>
-    <span class="arrow" aria-hidden="true">→</span>
+    <span><span class="t" data-cta-label>Get tickets</span><span class="s" data-offer="line">Presale 1 · €8.99 each</span></span>
+    <span class="cta-end"><span class="total" data-total></span><span class="arrow" aria-hidden="true">→</span></span>
   </a>
 </div>
+
+<!-- Embedded pretix checkout: full screen on phones, a centred window on computers -->
+<dialog class="checkout" id="checkout" aria-label="Ticket checkout">
+  <div class="co-bar">
+    <span class="co-title mono"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 1 1 8 0v2h1v8H3V7h1zm2 0h4V5a2 2 0 1 0-4 0v2z" fill="currentColor"/></svg> Secure checkout</span>
+    <button type="button" class="co-close" data-close aria-label="Close checkout">
+      <svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 1l12 12M13 1L1 13"/></svg>
+    </button>
+  </div>
+  <div class="co-body">
+    <div class="co-loading" id="coLoading"><span class="spinner" aria-hidden="true"></span><p id="coLoadingTxt">Reserving your ticket…</p></div>
+    <div class="co-error" id="coError" hidden>
+      <p id="coErrorMsg"></p>
+      <a class="cta" id="coErrorLink" href="https://tickets.ascensionfestival.nl/valentines/"><span class="t">Open the ticket shop</span><span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <iframe id="coFrame" title="Ticket checkout" allow="payment" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+</dialog>
 
 <!-- Cookie consent: small, at the bottom, never covers the ticket button on the first screen -->
 <div class="consent" id="consent" role="region" aria-label="Cookie consent" hidden>
@@ -201,6 +228,6 @@
   </div>
 </div>
 
-<script type="module" src="js/go.js?v=2026121002"></script>
+<script type="module" src="js/go.js?v=2026121101"></script>
 </body>
 </html>

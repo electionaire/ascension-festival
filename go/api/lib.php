@@ -53,7 +53,7 @@ function config(?string $path = null): mixed
                 'graph_version' => 'v27.0',
                 'test_event_code' => '',    // set while testing, e.g. TEST12345; empty in production
                 'send_in_dev' => false,     // php -S: false = dry run (log only)
-                'custom_events' => ['EngagedVisit', 'ScrollDepth', 'TimeOnPage', 'SectionView', 'FaqOpen'],
+                'custom_events' => ['EngagedVisit', 'ScrollDepth', 'TimeOnPage', 'SectionView', 'FaqOpen', 'CheckoutStep', 'CheckoutComplete', 'CheckoutClosed'],
             ],
             'pretix' => [
                 'url' => 'https://pretix.eu',

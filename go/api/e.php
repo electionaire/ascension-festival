@@ -143,6 +143,8 @@ function custom_data(array $in): array
             case 'percent':
             case 'scroll':
             case 'seconds_on_page':
+            case 'step_number':
+            case 'quantity':
                 if (is_numeric($v)) {
                     $out[$k] = (int) $v;
                 }

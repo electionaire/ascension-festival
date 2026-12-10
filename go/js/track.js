@@ -42,7 +42,12 @@
     time_on_page:      { meta: 'TimeOnPage',       ga: 'time_on_page',  custom: true },
     section_view:      { meta: 'SectionView',      ga: 'section_view',  custom: true },
     faq_open:          { meta: 'FaqOpen',          ga: 'faq_open',      custom: true },
+    quantity:          { meta: null,               ga: 'select_quantity' },
     initiate_checkout: { meta: 'InitiateCheckout', ga: 'begin_checkout' },
+    checkout_step:     { meta: 'CheckoutStep',     ga: 'checkout_progress', custom: true },
+    checkout_complete: { meta: 'CheckoutComplete', ga: 'checkout_complete', custom: true },
+    checkout_closed:   { meta: 'CheckoutClosed',   ga: 'checkout_closed',   custom: true },
+    checkout_error:    { meta: null,               ga: 'checkout_error' },
     link_click:        { meta: null,               ga: 'link_click' },
     consent:           { meta: null,               ga: 'consent_choice' },
   };

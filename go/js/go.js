@@ -1,16 +1,17 @@
 // go.js — Ascension ad landing page (go.ascensionfestival.nl)
-// The page itself: ad-matched copy (?v=), live ticket round from pretix, countdown,
-// sticky ticket bar, consent banner and the funnel events (see track.js for where they go).
+// The page itself: ad-matched copy (?v=), the ticket picker and the embedded pretix
+// checkout, countdown, sticky ticket bar, consent banner and the funnel events
+// (see track.js for where events go).
 
 // ── Event config ─────────────────────────────────────────────────────────
 const EVENT = {
   slug: 'valentines',                                   // pretix event short name = Meta content_id
   name: 'Ascension: Valentines ft. Miguelito',
-  ticketsUrl: 'https://tickets.ascensionfestival.nl/valentines/',
+  ticketsUrl: 'https://tickets.ascensionfestival.nl/valentines/', // pretix shop (trailing slash)
   doors: new Date('2027-02-19T23:30:00+01:00'),
   close: new Date('2027-02-20T04:00:00+01:00'),
-  // Shown until /api/stock answers (and if it can't). Keep in step with pretix.
-  fallback: { round: 'Presale 1', price: 8.99, currency: 'EUR', first: true },
+  // Shown until pretix answers (and if it can't). Keep in step with pretix.
+  fallback: { id: null, round: 'Presale 1', price: 8.99, currency: 'EUR', first: true, max: 10 },
 };
 
 // ── Ad-matched copy: ?v=<key> picks the headline that matches the ad ─────
@@ -24,10 +25,6 @@ const VARIANTS = {
   miguelito: {
     hook: 'The smallest DJ in Europe. <em>Live in Eindhoven.</em>',
     sub: 'Miguelito the Cupid headlines Ascension: Valentines. Fri 19 Feb, Vibes Eindhoven.',
-  },
-  season2: {
-    hook: 'You asked. <em>We listened.</em>',
-    sub: 'The biggest party in Eindhoven is back for Season 2, with Miguelito, the smallest DJ in Europe.',
   },
   valentines: {
     hook: 'Bring your Valentine. <em>Or find one.</em>',
@@ -48,6 +45,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const AT = window.AT || { track() {}, flush() {}, consent: { get: () => 'denied', set() {}, onChange() {} }, attribution: {} };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const saveData = !!(navigator.connection && navigator.connection.saveData);
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 const variantKey = (() => {
   const v = (new URLSearchParams(location.search).get('v') || '').toLowerCase();
@@ -56,11 +54,16 @@ const variantKey = (() => {
 document.body.dataset.variant = variantKey;
 $('#yr').textContent = new Date().getFullYear();
 
-// Current offer: the fallback until pretix answers
-let offer = { ...EVENT.fallback, left: null, percent: null, next: null, soldOut: false };
+// ── State: the ticket on sale + how many the visitor wants ──────────────
+let offer = { ...EVENT.fallback, left: null, percent: null, next: null, soldOut: false, between: false, opensAt: null };
+let qty = 1;
 
 const money = (n, cur = 'EUR') => new Intl.NumberFormat('en-NL', { style: 'currency', currency: cur, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
 const fill = (s) => s.replace('{price}', money(offer.price, offer.currency)).replace('{round}', offer.round);
+// pretix product names are often ALL CAPS ("PRESALE 1"): show them as "Presale 1"
+const nice = (n) => (n && n === n.toUpperCase() ? n.toLowerCase().replace(/(^|\s)\p{L}/gu, c => c.toUpperCase()) : n);
+const total = () => Math.round((offer.price || 0) * qty * 100) / 100;
+const buyable = () => !offer.soldOut && !offer.between && offer.price != null;
 
 function renderCopy() {
   const v = VARIANTS[variantKey];
@@ -70,11 +73,22 @@ function renderCopy() {
 }
 
 function renderOffer() {
-  const live = !offer.soldOut && offer.price != null;
+  const ok = buyable();
   $$('[data-offer="round"]').forEach(el => { el.textContent = offer.soldOut ? 'Sold out' : offer.between ? `Next: ${offer.round}` : offer.round; });
-  $$('[data-offer="price"]').forEach(el => { el.textContent = live ? money(offer.price, offer.currency) : ''; el.hidden = !live; });
-  $$('[data-offer="line"]').forEach(el => { el.textContent = live ? `${offer.round} · ${money(offer.price, offer.currency)}` : 'Fri 19 Feb · Vibes Eindhoven'; });
-  $$('[data-cta-label]').forEach(el => { el.textContent = offer.soldOut ? 'Join the waiting list' : 'Get tickets'; });
+  $$('[data-offer="price"]').forEach(el => { el.textContent = offer.price != null && !offer.soldOut ? money(offer.price, offer.currency) : ''; });
+
+  // Quantity stepper: only when a ticket can be put in the cart right here
+  $('#qtyBox').hidden = !ok || !offer.id;
+  $('#qty').textContent = qty;
+  $('[data-qty="-1"]').disabled = qty <= 1;
+  $('[data-qty="1"]').disabled = qty >= offer.max;
+
+  const label = offer.soldOut ? 'Join the waiting list' : offer.between ? 'See ticket info' : qty > 1 ? `Get ${qty} tickets` : 'Get tickets';
+  $$('[data-cta-label]').forEach(el => { el.textContent = label; });
+  $$('[data-total]').forEach(el => { el.textContent = ok ? money(total(), offer.currency) : ''; el.hidden = !ok; });
+  $$('[data-offer="line"]').forEach(el => {
+    el.textContent = ok ? `${offer.round} · ${money(offer.price, offer.currency)} each` : 'Fri 19 Feb · Vibes Eindhoven';
+  });
 
   const note = $('[data-offer="note"]');
   const when = (d) => d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
@@ -84,14 +98,12 @@ function renderOffer() {
   else if (offer.next) note.textContent = `Next round: ${money(offer.next.price, offer.currency)}. Prices go up every round.`;
   else note.textContent = 'Prices go up every round.';
 
-  // Scarcity: the server only sends these when they're worth showing (see go-config.php → stock)
+  // Scarcity: only when it's worth showing (go-config.php → stock, or pretix's own "tickets left")
   const meter = $('#meter');
-  if (!offer.soldOut && !offer.between && (offer.left != null || offer.percent != null)) {
+  if (ok && (offer.left != null || offer.percent != null)) {
     meter.hidden = false;
     $('#meterFill').style.width = `${Math.max(6, offer.percent ?? 80)}%`;
-    $('#meterTxt').textContent = offer.left != null
-      ? `Only ${offer.left} left at this price`
-      : `${offer.percent}% of ${offer.round} gone`;
+    $('#meterTxt').textContent = offer.left != null ? `Only ${offer.left} left at this price` : `${offer.percent}% of ${offer.round} gone`;
   } else meter.hidden = true;
   renderCopy();
 }
@@ -103,7 +115,7 @@ function renderLadder(rounds) {
   list.replaceChildren(...rounds.map((r) => {
     const li = document.createElement('li');
     li.className = `r r-${r.state}`;
-    const name = document.createElement('span'); name.className = 'r-name'; name.textContent = r.name;
+    const name = document.createElement('span'); name.className = 'r-name'; name.textContent = nice(r.name);
     const state = document.createElement('span'); state.className = 'r-state mono'; state.textContent = label[r.state] || '';
     const price = document.createElement('span'); price.className = 'r-price'; price.textContent = r.price != null ? money(r.price, offer.currency) : '';
     li.append(name, state, price);
@@ -112,50 +124,205 @@ function renderLadder(rounds) {
   box.hidden = false;
 }
 
-// ── Live ticket round from pretix (cached on the server for a minute) ───
-// pretix product names are often ALL CAPS ("PRESALE 1"): show them as "Presale 1"
-const nice = (n) => (n && n === n.toUpperCase() ? n.toLowerCase().replace(/(^|\s)\p{L}/gu, c => c.toUpperCase()) : n);
-
-async function loadStock() {
-  try {
-    const res = await fetch('/api/stock', { headers: { Accept: 'application/json' } });
-    if (!res.ok) throw new Error(res.status);
-    const s = await res.json();
-    if (!s.ok) throw new Error(s.error || 'no data');
-    if (s.current) s.current.name = nice(s.current.name);
-    if (s.next) s.next.name = nice(s.next.name);
-    (s.rounds || []).forEach(r => { r.name = nice(r.name); });
-    const cur = s.current;
-    // Between rounds: the last one sold out and the next has a start date
-    const between = !cur && !!s.next && !s.sold_out;
-    offer = {
-      round: cur ? cur.name : between ? s.next.name : offer.round,
-      price: cur ? cur.price : between ? s.next.price : null,
-      currency: s.currency || 'EUR',
-      first: !!(cur && cur.first),
-      left: cur ? cur.left ?? null : null,
-      percent: cur ? cur.percent ?? null : null,
-      next: s.next || null,
-      soldOut: !!s.sold_out,
-      between,
-      opensAt: between && s.next.from ? new Date(s.next.from) : null,
-    };
-    renderOffer();
-    renderLadder(s.rounds);
-  } catch (e) {
-    if (AT.debug) console.log('[go] stock unavailable, showing fallback', e);
+// ── Live data ────────────────────────────────────────────────────────────
+// 1. pretix's public product list (the same 2 KB the pretix widget reads, no token needed):
+//    what's on sale right now, its price, max per order, and "tickets left" if pretix shows it.
+async function loadProducts() {
+  const res = await fetch(`${EVENT.ticketsUrl}widget/product_list?lang=en`, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error(`product_list ${res.status}`);
+  const d = await res.json();
+  const items = (d.items_by_category || []).flatMap(c => c.items || []);
+  const onSale = items.filter(i => !i.has_variations && !i.free_price && i.avail && i.avail[0] === 100 && !i.current_unavailability_reason);
+  onSale.sort((a, b) => parseFloat(a.price.gross) - parseFloat(b.price.gross)); // the page sells the cheapest
+  const it = onSale[0];
+  if (it) {
+    Object.assign(offer, {
+      id: it.id,
+      round: nice(it.name),
+      price: parseFloat(it.price.gross),
+      currency: d.currency || 'EUR',
+      max: Math.max(1, Math.min(it.order_max || 10, 10)),
+      soldOut: false,
+    });
+    if (it.avail[1] != null && it.avail[1] < 100) offer.left = it.avail[1];
+  } else {
+    offer.id = null;
+    offer.soldOut = true;
   }
+  qty = Math.min(qty, offer.max);
+}
+// 2. Our server (/api/stock, needs a pretix token in go-config.php): round ladder,
+//    between-rounds dates and scarcity. Optional: the page works without it.
+async function loadStock() {
+  const res = await fetch('/api/stock', { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error(`stock ${res.status}`);
+  const s = await res.json();
+  if (!s.ok) throw new Error(s.error || 'no data');
+  const cur = s.current;
+  offer.first = !!(cur && cur.first);
+  offer.next = s.next || null;
+  if (cur) { offer.left = cur.left ?? offer.left; offer.percent = cur.percent ?? null; }
+  if (!cur && s.next && !s.sold_out) {
+    Object.assign(offer, { between: true, id: null, round: nice(s.next.name), price: s.next.price, opensAt: s.next.from ? new Date(s.next.from) : null });
+  }
+  renderLadder(s.rounds);
 }
 
 renderOffer();
-loadStock().finally(() => {
+AT.track('page_view');
+const products = loadProducts();
+Promise.allSettled([products, loadStock()]).then((r) => {
+  if (AT.debug) r.forEach(x => x.status === 'rejected' && console.log('[go] live data unavailable:', x.reason && x.reason.message));
+  if (r[0].status === 'rejected') offer.soldOut = false; // pretix unreachable: keep the fallback, the button opens the shop
+  renderOffer();
   // ViewContent: the visitor has seen the offer (Meta retargeting + optimisation)
   AT.track('view_content', {
     content_ids: [EVENT.slug], content_type: 'product', content_name: EVENT.name,
     value: offer.price ?? undefined, currency: offer.currency, ticket_round: offer.round,
   });
 });
-AT.track('page_view');
+
+// ── Quantity stepper ─────────────────────────────────────────────────────
+$('#qtyBox').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-qty]');
+  if (!b) return;
+  qty = Math.max(1, Math.min(offer.max, qty + Number(b.dataset.qty)));
+  renderOffer();
+  AT.track('quantity', { quantity: qty });
+});
+
+// ── Embedded checkout ────────────────────────────────────────────────────
+// Same protocol as pretix's own widget, without its 250 KB script: the cart is created with
+// one POST, then pretix's checkout runs in an iframe on this page. tickets.ascensionfestival.nl
+// is the same site as go.ascensionfestival.nl, so the iframe keeps its cookies even in Safari.
+// Anything unexpected → the normal shop page instead: a sale is never lost.
+const checkout = (() => {
+  const dlg = $('#checkout'), frame = $('#coFrame'), loading = $('#coLoading'), err = $('#coError');
+  const shopOrigin = new URL(EVENT.ticketsUrl).origin;
+  const widgetId = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+  let session = null; // { started, steps, last, done }
+
+  // Hand our cookie choice to pretix, so its own tracking (if on) doesn't ask again
+  const consentValue = () => ({ granted: 'facebook,google_analytics,google_ads', denied: 'none' }[AT.consent.get()] || '');
+  const passParams = () => {
+    const p = new URLSearchParams(location.search);
+    [...p.keys()].forEach(k => { if (!k.startsWith('utm_') && k !== 'gclid' && k !== '_gl') p.delete(k); });
+    const c = consentValue();
+    if (c) p.set('consent', c);
+    return p.toString();
+  };
+  const abs = (u) => (u.startsWith('/') ? shopOrigin + u : u);
+
+  function show(state, msg) {
+    loading.hidden = state !== 'loading';
+    err.hidden = state !== 'error';
+    frame.classList.toggle('ready', state === 'frame');
+    if (msg) $('#coErrorMsg').textContent = msg;
+  }
+
+  async function createCart(itemId, count) {
+    const path = new URL(EVENT.ticketsUrl).pathname;
+    const extra = passParams();
+    const next = `${path}w/${widgetId}/checkout/start${extra ? `?${extra}` : ''}`;
+    const c = consentValue();
+    const url = `${EVENT.ticketsUrl}w/${widgetId}/cart/add?iframe=1&next=${encodeURIComponent(next)}${c ? `&consent=${encodeURIComponent(c)}` : ''}&locale=en&ajax=1`;
+    const body = new URLSearchParams({ [`item_${itemId}`]: String(count), subevent: '', widget_data: '{}' });
+    if (c) body.set('consent', c);
+    let res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+    if (res.status === 429) throw Object.assign(new Error('busy'), { userMsg: 'It\'s very busy right now. Give it a few seconds and try again.' });
+    if (!res.ok) throw new Error(`cart ${res.status}`);
+    let data = await res.json();
+    // Big drops: pretix may queue the request; poll until it's done
+    for (let i = 0; !data.redirect && data.check_url && i < 80; i++) {
+      await sleep(i ? 250 : 100);
+      res = await fetch(abs(data.check_url));
+      if (!res.ok) throw new Error(`cart check ${res.status}`);
+      data = await res.json();
+    }
+    if (!data.redirect) throw new Error('no redirect');
+    let u = abs(data.redirect);
+    u += `${u.includes('?') ? '&' : '?'}iframe=1&locale=en&take_cart_id=${encodeURIComponent(data.cart_id || '')}`;
+    if (extra) u += `&${extra}`;
+    if (data.success === false) throw Object.assign(new Error('rejected'), { userMsg: data.message || 'Those tickets couldn\'t be reserved.', url: u.replace(/checkout\/start/g, '') });
+    return u;
+  }
+
+  async function start(source) {
+    const itemId = offer.id;
+    session = { started: Date.now(), steps: 0, last: '', done: false, source };
+    dlg.showModal();
+    document.documentElement.classList.add('co-open');
+    show('loading');
+    $('#coLoadingTxt').textContent = itemId ? (qty > 1 ? `Reserving your ${qty} tickets…` : 'Reserving your ticket…') : 'Opening the ticket shop…';
+    frame.removeAttribute('src');
+    try {
+      // No live product (pretix unreachable, between rounds, sold out): the shop page itself, in the sheet
+      const extra = passParams();
+      frame.src = itemId ? await createCart(itemId, qty) : `${EVENT.ticketsUrl}?iframe=1&locale=en${extra ? `&${extra}` : ''}`;
+    } catch (e) {
+      if (AT.debug) console.log('[go] checkout fallback', e);
+      AT.track('checkout_error', { reason: String(e.message || 'error').slice(0, 60) });
+      if (e.userMsg) {
+        $('#coErrorLink').href = e.url || EVENT.ticketsUrl;
+        show('error', e.userMsg);
+      } else {
+        location.href = EVENT.ticketsUrl; // network / unknown: don't make them wait, go to the shop
+      }
+    }
+  }
+
+  frame.addEventListener('load', () => { if (frame.getAttribute('src')) show('frame'); });
+
+  // pretix tells the parent page each step's title: the funnel inside checkout
+  addEventListener('message', (e) => {
+    if (e.origin !== shopOrigin || !e.data || e.data.type !== 'pretix:widget:title' || !session) return;
+    frame.title = e.data.title || 'Ticket checkout';
+    const title = String(e.data.title || '').split('::')[0].trim().slice(0, 60);
+    if (!title || title === session.last) return;
+    session.last = title;
+    session.steps++;
+    AT.track('checkout_step', { step: title, step_number: session.steps });
+    // pretix's order page after the last step: the order exists (payment may still be running)
+    if (!session.done && session.steps > 1 && /order|thank|bestelling|bedankt/i.test(title)) {
+      session.done = true;
+      AT.track('checkout_complete', { value: total(), currency: offer.currency, num_items: qty });
+    }
+  });
+
+  dlg.addEventListener('close', () => {
+    document.documentElement.classList.remove('co-open');
+    if (session && !session.done) AT.track('checkout_closed', { last_step: session.last || 'loading', seconds: Math.round((Date.now() - session.started) / 1000) });
+    frame.removeAttribute('src');
+    show('loading');
+    session = null;
+  });
+  dlg.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) dlg.close(); });
+
+  return { start };
+})();
+
+// ── Ticket buttons: InitiateCheckout (browser + server, deduplicated) → embedded checkout ──
+const startedAt = performance.now();
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-cta]');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return; // new-tab clicks keep the plain link
+  e.preventDefault();
+  AT.track('initiate_checkout', {
+    content_ids: [EVENT.slug], content_type: 'product', content_name: EVENT.name,
+    value: offer.price != null ? total() : undefined, currency: offer.currency, num_items: qty,
+    ticket_round: offer.round, cta: a.dataset.cta,
+    seconds_on_page: Math.round((performance.now() - startedAt) / 1000),
+    sold_out: offer.soldOut || undefined,
+  });
+  AT.flush();
+  checkout.start(a.dataset.cta);
+});
+
+// Other links (GA only)
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-link]');
+  if (a) AT.track('link_click', { link_id: a.dataset.link, link_url: a.href });
+});
 
 // ── Background: Miguelito live (poster only on Save-Data / reduced motion) ──
 (function heroVideo() {
@@ -196,7 +363,6 @@ AT.track('page_view');
     bar.classList.toggle('show', on);
     bar.inert = !on;
     if (on) bar.removeAttribute('aria-hidden'); else bar.setAttribute('aria-hidden', 'true');
-    document.body.classList.toggle('bar-on', on);
   };
   if (!('IntersectionObserver' in window)) { set(true); return; }
   const io = new IntersectionObserver((entries) => {
@@ -233,28 +399,6 @@ AT.track('page_view');
   }
   if (tick()) { const t = setInterval(() => { if (!tick()) clearInterval(t); }, 1000); }
 })();
-
-// ── Ticket clicks: InitiateCheckout (browser + server, deduplicated) ─────
-const startedAt = performance.now();
-document.addEventListener('click', (e) => {
-  const a = e.target.closest('[data-cta]');
-  if (!a) return;
-  a.href = EVENT.ticketsUrl;
-  AT.track('initiate_checkout', {
-    content_ids: [EVENT.slug], content_type: 'product', content_name: EVENT.name,
-    value: offer.price ?? undefined, currency: offer.currency, num_items: 1,
-    ticket_round: offer.round, cta: a.dataset.cta,
-    seconds_on_page: Math.round((performance.now() - startedAt) / 1000),
-    sold_out: offer.soldOut || undefined,
-  });
-  AT.flush(); // sendBeacon: survives the navigation to the shop
-});
-
-// Other links (GA only)
-document.addEventListener('click', (e) => {
-  const a = e.target.closest('[data-link]');
-  if (a) AT.track('link_click', { link_id: a.dataset.link, link_url: a.href });
-});
 
 // ── Engagement signals for Meta optimisation and retargeting audiences ───
 (function engagement() {
