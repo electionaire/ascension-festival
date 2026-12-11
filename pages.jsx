@@ -857,7 +857,7 @@ const TEAM = [
   { name: 'George Nosal',       role: 'Audiovisual Engineer', photo: 'assets/team/george-nosal.jpg' },
   { name: 'Bruno Simunic',      role: 'Live Camera Engineer', photo: 'assets/team/bruno-simunic.jpg' },
   { name: 'Tim Molas Pfeifer',  role: 'Strategic Advisor', photo: 'assets/team/tim-molas-pfeifer.jpg' },
-  { name: 'Foivos Ninios',      role: 'Meta Ads Campaign Manager', photo: 'assets/team/foivos-ninios.jpg', easterEgg: 'assets/team/foivos-ninios-easter.jpg' },
+  { name: 'Foivos Ninios',      role: 'Meta Ads Campaign Manager', photo: 'assets/team/foivos-ninios.jpg?v=2', easterEgg: 'assets/team/foivos-ninios-easter.jpg' },
   { name: 'Urte Pazusyte',      role: 'Floor Manager · Hospitality', photo: 'assets/team/urte-pazusyte.jpg' },
 ];
 
