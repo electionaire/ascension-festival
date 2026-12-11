@@ -848,6 +848,7 @@ function ContactPage() {
 
 // ── TEAM ───────────────────────────────────────────────────────────────
 // Photos: drop a square-ish portrait in assets/team/ and set `photo` to its path.
+// `easterEgg`: a second photo that shows on hover (tap on phones).
 const TEAM = [
   { name: 'Egor Electionaire',  role: 'CEO · Executive Producer · Artists & Repertoire', photo: 'assets/team/egor-electionaire.jpg' },
   { name: 'Javi Cabrera',       role: 'Director of Photography · Logistics Manager', photo: 'assets/team/javi-cabrera.jpg' },
@@ -856,7 +857,7 @@ const TEAM = [
   { name: 'George Nosal',       role: 'Audiovisual Engineer', photo: 'assets/team/george-nosal.jpg' },
   { name: 'Bruno Simunic',      role: 'Live Camera Engineer', photo: 'assets/team/bruno-simunic.jpg' },
   { name: 'Tim Molas Pfeifer',  role: 'Strategic Advisor', photo: 'assets/team/tim-molas-pfeifer.jpg' },
-  { name: 'Foivos Ninios',      role: 'Meta Ads Campaign Manager', photo: 'assets/team/foivos-ninios.jpg' },
+  { name: 'Foivos Ninios',      role: 'Meta Ads Campaign Manager', photo: 'assets/team/foivos-ninios.jpg', easterEgg: 'assets/team/foivos-ninios-easter.jpg' },
   { name: 'Urte Pazusyte',      role: 'Floor Manager · Hospitality', photo: 'assets/team/urte-pazusyte.jpg' },
 ];
 
@@ -911,12 +912,17 @@ function EventChip({ name }) {
 
 // auto-fill: new people just flow into the grid, ~6 per row on desktop
 function TeamGrid({ people }) {
+  // Phones have no hover: a tap flips the easter-egg photo instead
+  const [flipped, setFlipped] = React.useState(-1);
+  const noHover = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
   return (
     <div className="af-team-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: '28px 16px' }}>
       {people.map((m, i) => (
         <div key={i}>
-          <div className="af-photo-item" style={{ overflow: 'hidden' }}>
+          <div className="af-photo-item" style={{ overflow: 'hidden' }}
+            onClick={m.easterEgg && noHover ? () => setFlipped(f => (f === i ? -1 : i)) : undefined}>
             <BWPhoto src={m.photo || undefined} tone="portrait" caption="" objectPosition="center 30%" style={{ aspectRatio: '1 / 1' }}>
+              {m.easterEgg && <img className={'af-team-easter' + (flipped === i ? ' on' : '')} src={m.easterEgg} alt="" aria-hidden loading="lazy" />}
               {!m.photo && <div aria-hidden style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 300, fontSize: 38, letterSpacing: '.04em', color: 'rgba(250,250,250,.45)' }}>{m.name.split(' ').map(w => w[0]).slice(0, 2).join('')}</div>}
             </BWPhoto>
           </div>
