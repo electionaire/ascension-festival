@@ -20,7 +20,7 @@ const EVENT = {
 const VARIANTS = {
   default: {
     hook: 'The smallest DJ in Europe. <em>Live in Eindhoven.</em>',
-    sub: 'Miguelito headlines the biggest party in Eindhoven. 23:30 to 04:00.',
+    sub: "Miguelito headlines the biggest Valentine's party in Eindhoven. EDM anthems and tech house, 23:30 to 04:00.",
   },
   miguelito: {
     hook: 'The smallest DJ in Europe. <em>Live in Eindhoven.</em>',
