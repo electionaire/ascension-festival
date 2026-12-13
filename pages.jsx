@@ -656,7 +656,7 @@ const ALBUM_LAYOUTS = {
 };
 
 const ALBUMS = [
-  { id: 'closingfestival', name: 'Ascension: New Dawn Closing Festival', date: 'Oct 2 · 2026', src: 'assets/gallery/cf12.jpg' },
+  { id: 'closingfestival', name: 'Ascension: New Dawn Closing Festival ft. Amoros', date: 'Oct 2 · 2026', src: 'assets/gallery/cf12.jpg' },
   { id: 'mainact', name: 'Ascension International Student Intro: Main Act ft. DJ359', date: 'Sep 11 · 2026', src: 'assets/gallery/ma49.jpg' },
   { id: 'openingball', name: 'Ascension International Student Intro: Opening Ball ft. Miguelito', date: 'Sep 4 · 2026', src: 'assets/gallery/ob62.jpg' },
   { id: 'summerfestival', name: 'Ascension: Summer Festival', date: 'Jun 5 · 2026', src: 'assets/gallery/sf69.jpg' },
