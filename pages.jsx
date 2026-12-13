@@ -835,8 +835,8 @@ function ContactPage() {
         photoPosition="center 40%" />
 
       <section className="af-reveal" style={{ padding: '100px 48px 120px' }}>
-        <a href="mailto:egor@ascensionfestival.nl" className="af-contact-email" onClick={() => track('Contact Page – Email', 'contact')} style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 40, letterSpacing: '-0.025em', color: '#fafafa', textDecoration: 'none', borderBottom: '1px solid #fafafa', paddingBottom: 4, display: 'inline-block', wordBreak: 'break-all' }}>
-          egor@ascensionfestival.nl
+        <a href="mailto:info@ascensionfestival.nl" className="af-contact-email" onClick={() => track('Contact Page – Email', 'contact')} style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 40, letterSpacing: '-0.025em', color: '#fafafa', textDecoration: 'none', borderBottom: '1px solid #fafafa', paddingBottom: 4, display: 'inline-block', wordBreak: 'break-all' }}>
+          info@ascensionfestival.nl
         </a>
       </section>
 
