@@ -10,8 +10,8 @@ const EVENT = {
   ticketsUrl: 'https://tickets.ascensionfestival.nl/valentines/', // pretix shop (trailing slash)
   doors: new Date('2027-02-19T23:30:00+01:00'),
   close: new Date('2027-02-20T04:00:00+01:00'),
-  // Shown until pretix answers (and if it can't). Keep in step with pretix.
-  fallback: { id: null, round: 'Presale 1', price: 8.99, currency: 'EUR', first: true, max: 10 },
+  // No price is ever written into the page: until pretix says what's on sale, the offer box
+  // shows a placeholder, and if pretix can't be reached no price is shown at all.
 };
 
 // ── Ad-matched copy: ?v=<key> picks the headline that matches the ad ─────
@@ -46,6 +46,7 @@ const AT = window.AT || { track() {}, flush() {}, consent: { get: () => 'denied'
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const saveData = !!(navigator.connection && navigator.connection.saveData);
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const timeout = (ms) => (AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
 
 const variantKey = (() => {
   const v = (new URLSearchParams(location.search).get('v') || '').toLowerCase();
@@ -55,7 +56,8 @@ document.body.dataset.variant = variantKey;
 $('#yr').textContent = new Date().getFullYear();
 
 // ── State: the ticket on sale + how many the visitor wants ──────────────
-let offer = { ...EVENT.fallback, left: null, percent: null, next: null, soldOut: false, between: false, opensAt: null };
+// loaded: pretix has answered. unknown: it couldn't be reached, so no price is shown.
+let offer = { id: null, round: '', price: null, currency: 'EUR', first: false, max: 10, left: null, percent: null, next: null, soldOut: false, between: false, opensAt: null, loaded: false, unknown: false };
 let qty = 1;
 
 const money = (n, cur = 'EUR') => new Intl.NumberFormat('en-NL', { style: 'currency', currency: cur, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
@@ -75,18 +77,30 @@ const product = (n, unitPrice) => ({
 
 function renderCopy() {
   const v = VARIANTS[variantKey];
-  const hook = v.hookLater && !offer.first ? v.hookLater : v.hook;
-  $('[data-copy="hook"]').innerHTML = fill(hook);
-  $('[data-copy="sub"]').textContent = fill(v.sub);
+  const usesPrice = /\{price\}|\{round\}/.test(v.hook + (v.hookLater || ''));
+  // A price headline waits for the live price; with no price to show, the default headline is used
+  const hookEl = $('[data-copy="hook"]');
+  if (usesPrice && !offer.loaded) { hookEl.style.visibility = 'hidden'; return; }
+  hookEl.style.visibility = '';
+  const live = usesPrice && !buyable() ? VARIANTS.default : v;
+  const hook = live.hookLater && !offer.first ? live.hookLater : live.hook;
+  hookEl.innerHTML = fill(hook);
+  $('[data-copy="sub"]').textContent = fill(live.sub);
 }
 
 function renderOffer() {
   const ok = buyable();
-  $$('[data-offer="round"]').forEach(el => { el.textContent = offer.soldOut ? 'Sold out' : offer.between ? `Next: ${offer.round}` : offer.round; });
+  const box = $('#offer');
+  box.classList.toggle('is-loading', !offer.loaded);
+  box.setAttribute('aria-busy', String(!offer.loaded));
+  // pretix unreachable: no price to show, so no offer box; the button still opens the shop
+  box.hidden = offer.unknown;
+  $$('[data-offer="round"]').forEach(el => { el.textContent = !offer.loaded ? '' : offer.soldOut ? 'Sold out' : offer.between ? `Next: ${offer.round}` : offer.round; });
   $$('[data-offer="price"]').forEach(el => { el.textContent = offer.price != null && !offer.soldOut ? money(offer.price, offer.currency) : ''; });
 
-  // Quantity stepper: only when a ticket can be put in the cart right here
-  $('#qtyBox').hidden = !ok || !offer.id;
+  // Quantity stepper: only when a ticket can be put in the cart right here (kept in place while
+  // loading, so the box doesn't change size when the price arrives)
+  $('#qtyBox').hidden = offer.loaded ? (!ok || !offer.id) : false;
   $('#qty').textContent = qty;
   $('[data-qty="-1"]').disabled = qty <= 1;
   $('[data-qty="1"]').disabled = qty >= offer.max;
@@ -100,7 +114,8 @@ function renderOffer() {
 
   const note = $('[data-offer="note"]');
   const when = (d) => d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
-  if (offer.between) note.textContent = offer.opensAt ? `The last round sold out. ${offer.round} goes on sale ${when(offer.opensAt)}.` : `The last round sold out. ${offer.round} is next.`;
+  if (!offer.loaded || offer.unknown) note.textContent = '';
+  else if (offer.between) note.textContent = offer.opensAt ? `The last round sold out. ${offer.round} goes on sale ${when(offer.opensAt)}.` : `The last round sold out. ${offer.round} is next.`;
   else if (offer.soldOut) note.textContent = 'All tickets are gone. Join the waiting list and you\'re first in line if any come back.';
   else if (offer.first) note.textContent = 'The cheapest we\'ll ever be. Prices go up every round.';
   else if (offer.next) note.textContent = `Next round: ${money(offer.next.price, offer.currency)}. Prices go up every round.`;
@@ -125,7 +140,9 @@ function renderLadder(rounds) {
     li.className = `r r-${r.state}`;
     const name = document.createElement('span'); name.className = 'r-name'; name.textContent = nice(r.name);
     const state = document.createElement('span'); state.className = 'r-state mono'; state.textContent = label[r.state] || '';
-    const price = document.createElement('span'); price.className = 'r-price'; price.textContent = r.price != null ? money(r.price, offer.currency) : '';
+    // Only rounds on sale or still to come show a price; a sold-out round shows none
+    const gone = r.state === 'sold_out' || r.state === 'ended';
+    const price = document.createElement('span'); price.className = 'r-price'; price.textContent = r.price != null && !gone ? money(r.price, offer.currency) : '';
     li.append(name, state, price);
     return li;
   }));
@@ -136,14 +153,22 @@ function renderLadder(rounds) {
 // 1. pretix's public product list (the same 2 KB the pretix widget reads, no token needed):
 //    what's on sale right now, its price, max per order, and "tickets left" if pretix shows it.
 async function loadProducts() {
-  const res = await fetch(`${EVENT.ticketsUrl}widget/product_list?lang=en`, { headers: { Accept: 'application/json' } });
+  const res = await fetch(`${EVENT.ticketsUrl}widget/product_list?lang=en`, { headers: { Accept: 'application/json' }, signal: timeout(8000) });
   if (!res.ok) throw new Error(`product_list ${res.status}`);
   const d = await res.json();
-  const items = (d.items_by_category || []).flatMap(c => c.items || []);
-  const onSale = items.filter(i => !i.has_variations && !i.free_price && i.avail && i.avail[0] === 100 && !i.current_unavailability_reason);
-  onSale.sort((a, b) => parseFloat(a.price.gross) - parseFloat(b.price.gross)); // the page sells the cheapest
+  const items = (d.items_by_category || []).flatMap(c => c.items || [])
+    .filter(i => !i.has_variations && !i.free_price && i.price && Number.isFinite(parseFloat(i.price.gross)));
+  const gross = (i) => parseFloat(i.price.gross);
+  const onSale = items.filter(i => i.avail && i.avail[0] === 100 && !i.current_unavailability_reason);
+  onSale.sort((a, b) => gross(a) - gross(b)); // the page sells the cheapest
   const it = onSale[0];
   if (it) {
+    // Without /api/stock, pretix's list still tells: a cheaper round that's gone means this isn't
+    // the first (cheapest ever) round, and a dearer one not on sale yet is the next round.
+    const soldOutBelow = items.some(i => i !== it && gross(i) < gross(it) && i.avail && i.avail[0] < 100);
+    const later = items.filter(i => gross(i) > gross(it) && i.current_unavailability_reason === 'available_from').sort((a, b) => gross(a) - gross(b))[0];
+    offer.first = !soldOutBelow;
+    offer.next = later ? { name: later.name, price: gross(later) } : null;
     Object.assign(offer, {
       id: it.id,
       round: nice(it.name),
@@ -154,21 +179,24 @@ async function loadProducts() {
     });
     if (it.avail[1] != null && it.avail[1] < 100) offer.left = it.avail[1];
   } else {
+    // Nothing on sale: between rounds if pretix lists a round that opens later, otherwise sold out
+    const nextUp = items.filter(i => i.current_unavailability_reason === 'available_from').sort((a, b) => gross(a) - gross(b))[0];
     offer.id = null;
-    offer.soldOut = true;
+    if (nextUp) Object.assign(offer, { between: true, soldOut: false, round: nice(nextUp.name), price: gross(nextUp), currency: d.currency || 'EUR' });
+    else offer.soldOut = true;
   }
   qty = Math.min(qty, offer.max);
 }
 // 2. Our server (/api/stock, needs a pretix token in go-config.php): round ladder,
 //    between-rounds dates and scarcity. Optional: the page works without it.
 async function loadStock() {
-  const res = await fetch('/api/stock', { headers: { Accept: 'application/json' } });
+  const res = await fetch('/api/stock', { headers: { Accept: 'application/json' }, signal: timeout(8000) });
   if (!res.ok) throw new Error(`stock ${res.status}`);
   const s = await res.json();
   if (!s.ok) throw new Error(s.error || 'no data');
   const cur = s.current;
-  offer.first = !!(cur && cur.first);
-  offer.next = s.next || null;
+  if (cur) offer.first = !!cur.first;
+  if (s.next) offer.next = s.next;
   if (cur) { offer.left = cur.left ?? offer.left; offer.percent = cur.percent ?? null; }
   if (!cur && s.next && !s.sold_out) {
     Object.assign(offer, { between: true, id: null, round: nice(s.next.name), price: s.next.price, opensAt: s.next.from ? new Date(s.next.from) : null });
@@ -179,9 +207,16 @@ async function loadStock() {
 renderOffer();
 AT.track('page_view');
 const products = loadProducts();
+// Show the price the moment pretix names a ticket on sale; anything else (sold out, between
+// rounds) waits for /api/stock too, so "Sold out" never flashes before "Next round".
+products.then(() => { if (offer.id) { offer.loaded = true; renderOffer(); } }, () => {});
 Promise.allSettled([products, loadStock()]).then((r) => {
   if (AT.debug) r.forEach(x => x.status === 'rejected' && console.log('[go] live data unavailable:', x.reason && x.reason.message));
-  if (r[0].status === 'rejected') offer.soldOut = false; // pretix unreachable: keep the fallback, the button opens the shop
+  if (r[0].status === 'rejected' && !offer.between) {
+    // pretix unreachable: show no price at all; the button opens the shop
+    Object.assign(offer, { id: null, price: null, round: '', soldOut: false, unknown: true });
+  }
+  offer.loaded = true;
   renderOffer();
   // ViewContent: the visitor has seen the offer (Meta retargeting + optimisation)
   AT.track('view_content', { ...product(1), value: offer.price ?? undefined });

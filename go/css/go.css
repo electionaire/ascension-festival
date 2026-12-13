@@ -97,6 +97,17 @@ main { position: relative; z-index: 2; }
 .round { color: var(--pink-2); font-size: 10.5px; }
 .price { font-weight: 600; font-size: 26px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .offer-note { margin: 3px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+.offer-note:empty { display: none; }
+.offer.is-loading .offer-note { display: block; min-height: 17px; }
+/* Until pretix answers: grey bars where the round and price go; never a price that might be wrong */
+.offer.is-loading .round, .offer.is-loading .price {
+  display: inline-block; border-radius: 3px; color: transparent;
+  background: linear-gradient(90deg, rgba(250,250,250,.08) 0%, rgba(250,250,250,.18) 50%, rgba(250,250,250,.08) 100%) 0 0 / 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+.offer.is-loading .round { width: 72px; height: 10px; }
+.offer.is-loading .price { width: 64px; height: 24px; vertical-align: middle; }
+@keyframes shimmer { to { background-position: -200% 0; } }
 .meter { display: grid; gap: 6px; margin-top: 10px; }
 .meter-bar { display: block; height: 3px; background: rgba(250, 250, 250, .16); overflow: hidden; }
 .meter-bar i { display: block; height: 100%; background: var(--pink); transition: width .8s cubic-bezier(.2, .8, .2, 1); }

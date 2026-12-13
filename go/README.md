@@ -75,7 +75,9 @@ Payment, the order and the ticket email all stay with pretix. Our cookie choice 
 - **Scarcity**: "Only N left at this price" shows when fewer than `stock.show_left_below` remain (default 100). The bar shows the percentage sold from `stock.show_percent_from` (default 60%). A slow round never shows a large number left.
 - **Between rounds**: if a round sells out and the next has a start date, the box says when it goes on sale.
 - **Sold out**: the button becomes "Join the waiting list" (pretix's waiting list).
-- **No token or pretix down**: the page shows `EVENT.fallback` from `js/go.js` (Presale 1 · €8.99). Update that when a round changes, until the token is in.
+- **Before pretix answers**: grey placeholders, never a price. The page only ever shows the price of the round pretix has on sale; sold-out rounds show no price (also in the ladder).
+- **No token**: pretix's public product list still gives the round on sale, whether it is the first round (no cheaper round sold out) and the next round (the cheapest one that opens later).
+- **pretix down**: no price and no offer box; the button opens the shop.
 
 ## Meta: what gets sent
 

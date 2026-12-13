@@ -19,7 +19,7 @@
 <link rel="preload" as="image" href="media/hero-poster.webp?v=4" type="image/webp" fetchpriority="high" />
 <link rel="preload" as="image" href="media/logo-disco.webp" type="image/webp" />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/go.css?v=2026121306" />
+<link rel="stylesheet" href="css/go.css?v=2026121407" />
 
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
@@ -28,7 +28,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Ascension Festival" />
 <meta property="og:title" content="Ascension: Valentines ft. Miguelito" />
-<meta property="og:description" content="Fri 19 Feb · Vibes Eindhoven. Presale tickets are on sale now." />
+<meta property="og:description" content="Fri 19 Feb · Vibes Eindhoven. Tickets are on sale now." />
 <meta property="og:url" content="https://go.ascensionfestival.nl/" />
 <meta property="og:image" content="https://go.ascensionfestival.nl/media/og.jpg" />
 <meta property="og:image:width" content="1200" />
@@ -66,11 +66,11 @@
       <p class="sub" data-copy="sub">Miguelito headlines the biggest Valentine's party in Eindhoven. EDM anthems and tech house, 23:30 to 04:00.</p>
 
       <!-- Ticket picker: live from pretix; the button opens pretix's checkout right on this page -->
-      <div class="offer" id="offer" aria-live="polite">
+      <div class="offer is-loading" id="offer" aria-live="polite" aria-busy="true">
         <div class="offer-main">
           <div class="offer-what">
-            <span class="round mono" data-offer="round">Presale 1</span>
-            <span class="price" data-offer="price">€8.99</span>
+            <span class="round mono" data-offer="round"></span>
+            <span class="price" data-offer="price"></span>
           </div>
           <div class="qty" id="qtyBox" role="group" aria-label="Number of tickets" hidden>
             <button type="button" class="qty-btn" data-qty="-1" aria-label="One ticket less">−</button>
@@ -78,7 +78,7 @@
             <button type="button" class="qty-btn" data-qty="1" aria-label="One ticket more">+</button>
           </div>
         </div>
-        <p class="offer-note" data-offer="note">The cheapest we'll ever be. Prices go up every round.</p>
+        <p class="offer-note" data-offer="note"></p>
         <div class="meter" id="meter" hidden><span class="meter-bar"><i id="meterFill"></i></span><span class="meter-txt mono" id="meterTxt"></span></div>
       </div>
 
@@ -161,7 +161,7 @@
     </details>
     <details data-faq="price">
       <summary>Will tickets get more expensive?</summary>
-      <p>Yes. Tickets are sold in rounds, and each round costs more than the one before. Presale 1 is the cheapest it will ever be.</p>
+      <p>Yes. Tickets are sold in rounds, and each round costs more than the one before. So the sooner you buy, the less you pay.</p>
     </details>
     <details data-faq="miguelito">
       <summary>Who is Miguelito?</summary>
@@ -173,7 +173,7 @@
   <section class="final" id="final" data-section="final">
     <h2 class="h2">See you on <em>the dancefloor.</em></h2>
     <a class="cta" id="finalCta" href="https://tickets.ascensionfestival.nl/valentines/" data-cta="final">
-      <span><span class="t" data-cta-label>Get tickets</span><span class="s" data-offer="line">Presale 1 · €8.99 each</span></span>
+      <span><span class="t" data-cta-label>Get tickets</span><span class="s" data-offer="line">Fri 19 Feb · Vibes Eindhoven</span></span>
       <span class="cta-end"><span class="total" data-total></span><span class="arrow" aria-hidden="true">→</span></span>
     </a>
   </section>
@@ -197,7 +197,7 @@
     <img src="media/miguelito-cupid.png" alt="" width="278" height="300" />
   </picture>
   <a class="cta tbar-btn" href="https://tickets.ascensionfestival.nl/valentines/" data-cta="sticky">
-    <span><span class="t" data-cta-label>Get tickets</span><span class="s" data-offer="line">Presale 1 · €8.99 each</span></span>
+    <span><span class="t" data-cta-label>Get tickets</span><span class="s" data-offer="line">Fri 19 Feb · Vibes Eindhoven</span></span>
     <span class="cta-end"><span class="total" data-total></span><span class="arrow" aria-hidden="true">→</span></span>
   </a>
 </div>
@@ -233,7 +233,7 @@
   <button type="button" class="lb-nav lb-next" data-lb-step="1" aria-label="Next photo"><span aria-hidden="true">→</span></button>
   <div class="lb-bottom">
     <a class="cta" href="https://tickets.ascensionfestival.nl/valentines/" data-cta="gallery">
-      <span><span class="t" data-cta-label>Get tickets</span><span class="s" data-offer="line">Presale 1 · €8.99 each</span></span>
+      <span><span class="t" data-cta-label>Get tickets</span><span class="s" data-offer="line">Fri 19 Feb · Vibes Eindhoven</span></span>
       <span class="cta-end"><span class="total" data-total></span><span class="arrow" aria-hidden="true">→</span></span>
     </a>
   </div>
@@ -264,6 +264,6 @@
   </div>
 </dialog>
 
-<script type="module" src="js/go.js?v=2026121306"></script>
+<script type="module" src="js/go.js?v=2026121407"></script>
 </body>
 </html>
