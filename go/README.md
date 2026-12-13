@@ -127,6 +127,10 @@ Keep the pixel in pretix's tracking settings: that is what makes pretix pass its
 
 **Consent for purchases:** sharing hashed buyer data with Meta for ad measurement is personal data processing, so mention it in the privacy policy. The cleanest setup is a yes/no question in the pretix checkout, for example "Ascension may use my order to measure its ads". Put its identifier in `purchase.consent_question`, and only buyers who said yes are reported.
 
+### Ad labels for the platform (which ad sold which ticket)
+
+When pretix confirms an order inside the checkout window, the page posts `{order_code, event_slug, attribution}` (the `utm_*`, `ad_id`, `adset_id`, `campaign_id`, `placement` and `variant` of this visit's URL) to `https://platform.ascensionfestival.nl/api/attribution`, with `fetch` keepalive, as text/plain, without cookies. This happens whatever the cookie choice and nothing is set on or read from the device for it; the platform keeps no IP, name or email and only counts labels for orders pretix really has. The results are on the platform under *Meta ads → Results*. **Not covered:** visits without labels in the URL, purchases after the fallback that opens the shop itself (`location.href`, Ctrl/Cmd-click), and people who buy on tickets.ascensionfestival.nl directly. Whether this needs consent under the Dutch Telecommunicatiewet / GDPR is to be checked; mention it in the privacy policy.
+
 ### Suggested setup in Ads Manager
 
 - **Optimise for** `Purchase` once it has around 50 a week. Until then, use `InitiateCheckout` or `AddToCart`.
@@ -148,7 +152,7 @@ Under the Dutch Telecommunicatiewet / GDPR, marketing cookies need consent first
 
 If the visitor declines, the queue is dropped.
 
-The banner is a sheet over the page (bottom sheet on phones, a centred card on computers) that waits for a choice: a visitor who ignores a small banner sends Meta nothing, so asking once, clearly, is what gets the data. **Accept** and **Decline** are the same size and both fully legible on the first screen. Keep it that way: the Dutch AP treats a hidden, smaller or faded decline option as a misleading cookie banner. "Cookie settings" in the footer reopens it; Esc only closes it once a choice has been made. The choice is stored in `asc_consent` on `.ascensionfestival.nl` for 180 days.
+The banner is not shown on arrival. It opens when the visitor taps a ticket button and hasn't chosen yet: a sheet over the page (bottom sheet on phones, a centred card on computers). **Accept** and **No thanks** have the same size and the same look, and **both go on to the checkout**: accepting is never needed to buy. Keep it that way: the Dutch AP treats a hidden, smaller, fainter or less prominent refuse option as a misleading cookie banner. "Cookie settings" in the footer reopens it; Esc only closes it once a choice has been made. The choice is stored in `asc_consent` on `.ascensionfestival.nl` for 180 days.
 
 Add a section to the privacy policy at /legal covering the Meta Pixel, the Conversions API, GA4, and the pretix purchase reporting if you use it.
 

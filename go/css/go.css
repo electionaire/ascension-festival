@@ -262,10 +262,9 @@ html.consent-open, html.consent-open body { overflow: hidden; }
   touch-action: manipulation; transition: transform .1s, background .15s;
 }
 .consent button:active { transform: scale(.98); }
-.c-no { color: var(--ink); border: 1px solid var(--rule-hi); }
-.c-no:hover { background: rgba(255, 255, 255, .08); }
-.c-yes { background: var(--ink); color: #000; }
-.c-yes:hover { background: #e6e6e6; }
+/* Accept and No thanks look the same (Dutch AP: refusing must be as easy and as visible as accepting) */
+.c-no, .c-yes { background: var(--ink); color: #000; }
+.c-no:hover, .c-yes:hover { background: #e6e6e6; }
 @keyframes up { from { transform: translateY(100%); } to { transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
