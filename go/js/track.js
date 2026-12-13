@@ -52,6 +52,7 @@
     time_on_page:      { meta: 'TimeOnPage',       ga: 'time_on_page',  custom: true },
     section_view:      { meta: 'SectionView',      ga: 'section_view',  custom: true },
     faq_open:          { meta: 'FaqOpen',          ga: 'faq_open',      custom: true },
+    photo_open:        { meta: 'PhotoView',        ga: 'photo_view',    custom: true }, // crowd photo opened full screen
     checkout_closed:   { meta: 'CheckoutClosed',   ga: 'checkout_closed', custom: true }, // left without buying
     // GA only
     ticket_tap:        { meta: null,               ga: 'ticket_tap' },

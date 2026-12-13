@@ -14,7 +14,7 @@ It's plain HTML, CSS and JS with no build step, plus three small PHP endpoints. 
 | `api/pretix.php` → `/api/pretix` | pretix webhook. Each paid order becomes a Meta `Purchase`. |
 | `api/lib.php` | Shared code. Blocked from the web. |
 | `config.example.php` | Template for the server secrets (see "Go live"). |
-| `media/` | Hero loop, made from `assets/hero-miguelito.mp4` and reordered so it opens on Miguelito's face. Poster, crowd photos and logos. |
+| `media/` | Hero loop, made from `assets/hero-miguelito.mp4` and reordered so it opens on Miguelito's face. Poster, crowd photos (`crowd-N.webp` 480×640 crops for the strip, `crowd-N-full.webp` full frame for the photo viewer, from `assets/gallery/` cf4, cf12, cf16, cf38, cf46, cf49, cf52, cf81) and logos. |
 
 ## Go live (one-time)
 
@@ -94,6 +94,7 @@ Standard events use Meta's own names and parameters, so they can be used for opt
 | `TimeOnPage` | custom | 30 s and 60 s visible | `seconds` |
 | `SectionView` | custom | proof / facts / ladder / faq / final seen | `section` |
 | `FaqOpen` | custom | a question opened | `question` |
+| `PhotoView` | custom | a crowd photo opened full screen | `photo` (1–8) |
 | `CheckoutClosed` | custom | checkout window closed before an order | `last_step`, `seconds` |
 
 GA4 gets the same funnel as ecommerce events (`view_item`, `add_to_cart`, `begin_checkout`, `add_payment_info`, `purchase` with `transaction_id`), plus `ticket_tap`, `checkout_progress` (each pretix step) and `checkout_closed`.
@@ -145,7 +146,9 @@ Under the Dutch Telecommunicatiewet / GDPR, marketing cookies need consent first
 - GA4 runs in Consent Mode v2 (cookieless pings);
 - events are held in memory, and if the visitor accepts, they're sent with their original time.
 
-If the visitor declines, the queue is dropped. The banner is small and sits at the bottom, and the ticket button moves up so it's never covered. "Cookie settings" in the footer reopens it. The choice is stored in `asc_consent` on `.ascensionfestival.nl` for 180 days.
+If the visitor declines, the queue is dropped.
+
+The banner is a sheet over the page (bottom sheet on phones, a centred card on computers) that waits for a choice: a visitor who ignores a small banner sends Meta nothing, so asking once, clearly, is what gets the data. **Accept** and **Decline** are the same size and both fully legible on the first screen. Keep it that way: the Dutch AP treats a hidden, smaller or faded decline option as a misleading cookie banner. "Cookie settings" in the footer reopens it; Esc only closes it once a choice has been made. The choice is stored in `asc_consent` on `.ascensionfestival.nl` for 180 days.
 
 Add a section to the privacy policy at /legal covering the Meta Pixel, the Conversions API, GA4, and the pretix purchase reporting if you use it.
 

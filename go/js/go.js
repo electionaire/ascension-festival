@@ -423,12 +423,140 @@ document.addEventListener('click', (e) => {
   targets.forEach(t => t && io.observe(t));
 })();
 
-// ── Crowd marquee: duplicate the strip so it loops without a seam ───────
-(function marquee() {
-  const track = $('#crowd');
-  if (!track || reduceMotion) return;
-  [...track.children].forEach(img => track.appendChild(img.cloneNode(true)));
-  track.classList.add('run');
+// ── Crowd photos: a strip that drifts on its own, scrolls under a finger, opens full screen ──
+(function crowd() {
+  const scroller = $('#crowdScroller'), track = $('#crowd');
+  if (!scroller || !track) return;
+  const shots = $$('.shot', track);
+  const photos = shots.map(b => b.dataset.full);
+  const SPEED = 28;       // drift, px per second
+  const RESUME_MS = 2500; // drift starts again this long after the last touch, drag or wheel
+
+  // Three copies of the strip; it starts in the middle one and jumps by one copy's width near
+  // either end, so it loops both ways without a seam. Reduced motion: one copy, no drift.
+  const drift = !reduceMotion;
+  if (drift) {
+    for (let k = 0; k < 2; k++) shots.forEach(b => {
+      const c = b.cloneNode(true);
+      c.tabIndex = -1; c.setAttribute('aria-hidden', 'true');
+      track.appendChild(c);
+    });
+    track.classList.add('run');
+  }
+
+  let setW = 0, pos = 0, last = -1, holdUntil = 0, hover = false, raf = 0, prevT = 0;
+  let dragging = false, downX = 0, downLeft = 0, pid = null, suppress = false;
+  const measure = () => { setW = drift ? track.children[shots.length].offsetLeft - track.children[0].offsetLeft : 0; };
+  const put = (x) => { scroller.scrollLeft = x; last = scroller.scrollLeft; };
+  const wrap = () => { if (pos >= setW * 2) pos -= setW; else if (pos < setW * 0.5) pos += setW; };
+  const hold = () => { holdUntil = performance.now() + RESUME_MS; };
+
+  function frame(t) {
+    raf = requestAnimationFrame(frame);
+    const dt = prevT ? Math.min(t - prevT, 64) : 16; prevT = t;
+    if (hover || dragging || performance.now() < holdUntil || !setW) return;
+    pos += SPEED * dt / 1000;
+    wrap();
+    put(pos);
+  }
+  if (drift) {
+    measure(); pos = setW; put(pos);
+    addEventListener('resize', () => { const f = setW ? (pos % setW) / setW : 0; measure(); pos = setW + f * setW; put(pos); });
+    // Only animate while the strip is on screen
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !raf) { prevT = 0; raf = requestAnimationFrame(frame); }
+      else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }).observe(scroller);
+  }
+
+  // The visitor takes over: any scroll we didn't make, a touch, the wheel, or the mouse on it
+  scroller.addEventListener('scroll', () => {
+    if (Math.abs(scroller.scrollLeft - last) > 1) { pos = last = scroller.scrollLeft; hold(); }
+  }, { passive: true });
+  ['touchstart', 'wheel'].forEach(t => scroller.addEventListener(t, hold, { passive: true }));
+  if (matchMedia('(hover: hover)').matches) {
+    scroller.addEventListener('mouseenter', () => { hover = true; });
+    scroller.addEventListener('mouseleave', () => { hover = false; hold(); });
+  }
+
+  // Mouse: drag to scroll. A drag never counts as a click on a photo.
+  scroller.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    pid = e.pointerId; downX = e.clientX; downLeft = scroller.scrollLeft; suppress = false;
+  });
+  scroller.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== pid) return;
+    const dx = e.clientX - downX;
+    if (!dragging && Math.abs(dx) > 6) {
+      dragging = true; suppress = true;
+      scroller.classList.add('dragging');
+      try { scroller.setPointerCapture(pid); } catch (_) {}
+    }
+    if (dragging) { put(downLeft - dx); pos = last; }
+  });
+  const endDrag = (e) => {
+    if (e.pointerId !== pid) return;
+    pid = null;
+    if (dragging) { dragging = false; scroller.classList.remove('dragging'); hold(); }
+  };
+  scroller.addEventListener('pointerup', endDrag);
+  scroller.addEventListener('pointercancel', endDrag);
+  scroller.addEventListener('click', (e) => { if (suppress) { e.preventDefault(); e.stopPropagation(); suppress = false; } }, true);
+
+  // ── Full-screen viewer: swipe (or arrows / keys) between the photos ──
+  const lb = $('#lightbox'), lbTrack = $('#lbTrack'), lbCount = $('#lbCount');
+  const prevBtn = $('.lb-prev', lb), nextBtn = $('.lb-next', lb);
+  let idx = 0;
+  const imgs = photos.map((src, i) => {
+    const fig = document.createElement('figure');
+    fig.className = 'lb-slide';
+    const img = document.createElement('img');
+    img.alt = `Photo ${i + 1} of ${photos.length} from a past Ascension night`;
+    img.decoding = 'async'; img.draggable = false;
+    img.dataset.src = src;
+    fig.appendChild(img); lbTrack.appendChild(fig);
+    return img;
+  });
+  const load = (i) => { const img = imgs[i]; if (img && !img.src) img.src = img.dataset.src; };
+  function update() {
+    lbCount.textContent = `${idx + 1} / ${photos.length}`;
+    prevBtn.disabled = idx === 0; nextBtn.disabled = idx === photos.length - 1;
+    load(idx); load(idx + 1); load(idx - 1);
+  }
+  function go(i, smooth) {
+    idx = Math.max(0, Math.min(photos.length - 1, i));
+    const x = idx * lbTrack.clientWidth;
+    if (smooth && !reduceMotion) lbTrack.scrollTo({ left: x, behavior: 'smooth' }); else lbTrack.scrollLeft = x;
+    update();
+  }
+  lbTrack.addEventListener('scroll', () => {
+    const i = Math.round(lbTrack.scrollLeft / (lbTrack.clientWidth || 1));
+    if (i !== idx) { idx = i; update(); }
+  }, { passive: true });
+
+  function open(i) {
+    hold();
+    lb.showModal();
+    document.documentElement.classList.add('lb-open');
+    go(i, false);
+    AT.track('photo_open', { photo: i + 1 });
+  }
+  track.addEventListener('click', (e) => {
+    const b = e.target.closest('.shot');
+    if (b) open(Number(b.dataset.shot) - 1);
+  });
+  lb.addEventListener('click', (e) => {
+    const step = e.target.closest('[data-lb-step]');
+    if (step) go(idx + Number(step.dataset.lbStep), true);
+    // Close first, so the ticket checkout opens on the page and not under the viewer
+    if (e.target.closest('[data-lb-close], [data-cta]')) lb.close();
+  });
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1, true); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1, true); }
+  });
+  addEventListener('resize', () => { if (lb.open) go(idx, false); });
+  lb.addEventListener('close', () => { document.documentElement.classList.remove('lb-open'); hold(); });
 })();
 
 // ── Countdown to doors ───────────────────────────────────────────────────
@@ -497,14 +625,31 @@ document.addEventListener('click', (e) => {
 
 // ── Cookie consent banner ────────────────────────────────────────────────
 (function consentBanner() {
+  // A modal sheet: the page stays visible behind it but waits for a choice, because a visitor
+  // who ignores a banner sends Meta nothing at all. Events from before the choice are held in
+  // track.js and sent with their original time if they accept.
   const box = $('#consent');
-  const show = (on) => { box.hidden = !on; document.body.classList.toggle('consent-on', on); };
-  if (!AT.consent.get()) setTimeout(() => show(true), 600);
+  const show = (on) => {
+    if (on && !box.open) {
+      if (typeof box.showModal === 'function') box.showModal(); else box.setAttribute('open', '');
+      // Focus Accept rather than the Privacy link, so the first Enter/Space lands on a button
+      box.querySelector('.c-yes').focus({ preventScroll: true });
+    } else if (!on && box.open) {
+      box.close ? box.close() : box.removeAttribute('open');
+    }
+    document.documentElement.classList.toggle('consent-open', on);
+  };
+  box.addEventListener('close', () => document.documentElement.classList.remove('consent-open'));
+  if (!AT.consent.get()) setTimeout(() => { if (!AT.consent.get()) show(true); }, 600);
   box.addEventListener('click', (e) => {
     const b = e.target.closest('[data-consent]');
     if (!b) return;
     AT.consent.set(b.dataset.consent === 'granted');
     show(false);
+  });
+  // Esc only closes it once a choice exists (reopened from Cookie settings)
+  box.addEventListener('cancel', (e) => {
+    if (!AT.consent.get()) e.preventDefault();
   });
   $('#cookieSettings').addEventListener('click', () => show(true));
 })();
