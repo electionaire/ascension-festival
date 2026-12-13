@@ -201,7 +201,8 @@ $('#qtyBox').addEventListener('click', (e) => {
 // one POST, then pretix's checkout runs in an iframe on this page. tickets.ascensionfestival.nl
 // is the same site as go.ascensionfestival.nl, so the iframe keeps its cookies even in Safari.
 // Anything unexpected → the normal shop page instead: a sale is never lost.
-const LABELS_URL = 'https://platform.ascensionfestival.nl/api/attribution';
+const PLATFORM = 'https://platform.ascensionfestival.nl/api/';
+const LABELS_URL = PLATFORM + 'attribution';
 const checkout = (() => {
   const dlg = $('#checkout'), frame = $('#coFrame'), loading = $('#coLoading'), err = $('#coError');
   const shopOrigin = new URL(EVENT.ticketsUrl).origin;
@@ -333,7 +334,7 @@ const checkout = (() => {
   function sendLabels(code) {
     const a = AT.attribution || {};
     if (!Object.keys(a).length) return; // a visit without labels has nothing to tell
-    const body = JSON.stringify({ order_code: code, event_slug: EVENT.slug, attribution: a });
+    const body = JSON.stringify({ order_code: code, event_slug: EVENT.slug, attribution: a, consent: AT.consent.get() || '' });
     try {
       fetch(LABELS_URL, { method: 'POST', body, keepalive: true, mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
     } catch (_) {
@@ -378,7 +379,8 @@ document.addEventListener('click', (e) => {
     cta: a.dataset.cta, value: offer.price != null ? total() : undefined, currency: offer.currency, quantity: qty,
     ticket_round: offer.round, seconds_on_page: Math.round((performance.now() - startedAt) / 1000),
   });
-  // The cookie choice is asked here, not on arrival. Both answers go on to the checkout: Accept is never needed to buy.
+  // Without a choice yet (the bar on arrival was ignored), the cookie choice is asked here. Both answers go on to
+  // the checkout: Accept is never needed to buy.
   consent.ask().then(() => checkout.start(a.dataset.cta));
 });
 
@@ -640,13 +642,27 @@ document.addEventListener('click', (e) => {
   }));
 })();
 
-// ── Cookie consent banner ────────────────────────────────────────────────
-const consent = (function consentBanner() {
-  // Asked when the visitor taps a ticket button and has not chosen yet (not on arrival): a sheet over the
-  // page, Accept and No thanks the same size and look, and both go on to the checkout. Events from before the
-  // choice are held in track.js and sent with their original time if they accept.
-  const box = $('#consent');
+// ── Cookie choice ────────────────────────────────────────────────────────
+const consent = (function consentChoice() {
+  // Two steps. On arrival, a small bar that can be ignored (#cookieBar). At "Get tickets", if there is still no
+  // choice, a sheet (#consent) that asks before the checkout. Accept and No thanks look the same and both go on.
+  // Events from before the choice are held in track.js and sent with their original time if they accept.
+  // How many choose what is counted on the platform (Meta ads → Results): only the step and the answer, with the
+  // event, and no cookie, id or anything else about the visitor.
+  const bar = $('#cookieBar'), box = $('#consent');
   let waiting = [];
+  let step = 'banner';
+  const count = (what) => {
+    const body = JSON.stringify({ event_slug: EVENT.slug, what });
+    try {
+      fetch(PLATFORM + 'consent', { method: 'POST', body, keepalive: true, mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
+    } catch (_) { /* nothing to do */ }
+  };
+  const showBar = (on) => {
+    bar.hidden = !on;
+    document.documentElement.classList.toggle('cbar-on', on);
+    if (on) document.documentElement.style.setProperty('--cbar-h', `${bar.offsetHeight}px`);
+  };
   const show = (on) => {
     if (on && !box.open) {
       if (typeof box.showModal === 'function') box.showModal(); else box.setAttribute('open', '');
@@ -657,22 +673,39 @@ const consent = (function consentBanner() {
     }
     document.documentElement.classList.toggle('consent-open', on);
   };
-  box.addEventListener('close', () => document.documentElement.classList.remove('consent-open'));
-  box.addEventListener('click', (e) => {
+  const choose = (e) => {
     const b = e.target.closest('[data-consent]');
     if (!b) return;
     AT.consent.set(b.dataset.consent === 'granted');
+    count(`${step}_${b.dataset.consent}`);
+    showBar(false);
     show(false);
     const go = waiting;
     waiting = [];
     go.forEach(fn => fn());
-  });
+  };
+  bar.addEventListener('click', choose);
+  box.addEventListener('click', choose);
+  box.addEventListener('close', () => document.documentElement.classList.remove('consent-open'));
   // Esc only closes it once a choice exists (reopened from Cookie settings)
   box.addEventListener('cancel', (e) => {
     if (!AT.consent.get()) e.preventDefault();
   });
-  $('#cookieSettings').addEventListener('click', () => show(true));
+  $('#cookieSettings').addEventListener('click', () => { step = 'settings'; show(true); });
+  addEventListener('resize', () => { if (!bar.hidden) showBar(true); });
+  if (!AT.consent.get()) {
+    showBar(true);
+    count('banner_shown');
+  }
   // Resolves at once when the visitor has chosen before, else once they tap Accept or No thanks.
-  const ask = () => (AT.consent.get() ? Promise.resolve() : new Promise((resolve) => { waiting.push(resolve); show(true); }));
+  const ask = () => {
+    if (AT.consent.get()) return Promise.resolve();
+    return new Promise((resolve) => {
+      waiting.push(resolve);
+      step = 'checkout';
+      count('checkout_shown');
+      show(true);
+    });
+  };
   return { ask };
 })();

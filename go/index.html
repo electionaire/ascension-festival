@@ -19,7 +19,7 @@
 <link rel="preload" as="image" href="media/hero-poster.webp?v=4" type="image/webp" fetchpriority="high" />
 <link rel="preload" as="image" href="media/logo-disco.webp" type="image/webp" />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/go.css?v=2026121405" />
+<link rel="stylesheet" href="css/go.css?v=2026121306" />
 
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
@@ -239,22 +239,31 @@
   </div>
 </dialog>
 
-<!-- Cookie consent: a sheet over the page that asks once. Accept and decline are the same size
-     and both on the first screen (AP / Telecommunicatiewet: declining must be as easy as accepting). -->
+<!-- Cookie choice, two steps. On arrival: a small bar that does not block the page and can be ignored.
+     At "Get tickets", if there is still no choice: a sheet that asks before the checkout. Accept and No thanks
+     look the same in both and both go on (AP / Telecommunicatiewet: declining must be as easy as accepting). -->
+<div class="cbar" id="cookieBar" role="region" aria-label="Cookies" hidden>
+  <p class="cbar-text">Cookies? Meta and Google cookies show us which ads work. <a href="https://ascensionfestival.nl/legal" target="_blank" rel="noopener">Privacy</a></p>
+  <div class="cbar-btns">
+    <button type="button" class="c-no" data-consent="denied">No thanks</button>
+    <button type="button" class="c-yes" data-consent="granted">Accept</button>
+  </div>
+</div>
+
 <dialog class="consent" id="consent" aria-labelledby="consentTitle" aria-describedby="consentText">
   <picture class="consent-peek" aria-hidden="true">
     <source srcset="media/miguelito-cupid.webp" type="image/webp" />
     <img src="media/miguelito-cupid.png" alt="" width="278" height="300" />
   </picture>
   <p class="consent-eyebrow mono">One quick thing</p>
-  <h2 class="consent-title" id="consentTitle">Cookies? <em>Miguelito says yes.</em></h2>
-  <p class="consent-text" id="consentText">We use cookies from Meta and Google to see which of our ads actually work. That way we spend less on ads and more on the party. You can change your mind any time under Cookie settings. <a href="https://ascensionfestival.nl/legal" target="_blank" rel="noopener">Privacy</a></p>
+  <h2 class="consent-title" id="consentTitle">Cookies?</h2>
+  <p class="consent-text" id="consentText">We use cookies from Meta and Google to see which of our ads actually work. That way we spend less on ads and more on the party. Either way you go straight on to your tickets, and you can change your mind any time under Cookie settings. <a href="https://ascensionfestival.nl/legal" target="_blank" rel="noopener">Privacy</a></p>
   <div class="consent-btns">
     <button type="button" class="c-no" data-consent="denied">No thanks</button>
     <button type="button" class="c-yes" data-consent="granted">Accept cookies</button>
   </div>
 </dialog>
 
-<script type="module" src="js/go.js?v=2026121405"></script>
+<script type="module" src="js/go.js?v=2026121306"></script>
 </body>
 </html>
