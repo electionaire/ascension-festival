@@ -4,7 +4,8 @@
 //   rose_open, rose_send, rose_sent, rose_error
 
 // ── Event config ─────────────────────────────────────────────────────────
-const TICKETS_URL = 'https://tickets.ascensionfestival.nl/valentines/';
+// The ticket page, not the shop: it keeps the labels, so the platform counts these sales as organic
+const TICKETS_URL = 'https://go.ascensionfestival.nl/?utm_source=instagram&utm_medium=organic';
 const DOORS = new Date('2027-02-19T23:30:00+01:00');
 const CLOSE = new Date('2027-02-20T04:00:00+01:00');
 const EVENT_TITLE = 'Ascension: Valentines ft. Miguelito';
