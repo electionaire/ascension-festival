@@ -447,7 +447,7 @@ const EVENT_DETAILS = [
     venueLogo: 'assets/Effenaar-1024x235 (1).webp',
   },
   {
-    num: '03', date: '02 OCT', dow: 'FRI', title: 'Ascension: New Dawn Closing Festival',
+    num: '03', date: '02 OCT', dow: 'FRI', title: 'Ascension: New Dawn Closing Festival ft. Amoros',
     venue: 'Vibes Eindhoven', capacity: '3,000 cap', time: '23:30 – 04:00',
     desc: 'The grand finale. On the Friday right after the Calculus Midterm, 3,000 students take over Vibes Eindhoven for the biggest night of the Intro Series. Celebrate your first month, your new crew, and the start of something much bigger.',
     link: 'https://tickets.ascensionfestival.nl/intro/',
