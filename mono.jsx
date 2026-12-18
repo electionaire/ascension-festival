@@ -15,7 +15,7 @@ const monoStyles = {
 // React doesn't write the `muted` attribute to the DOM, and iOS Safari only
 // autoplays videos it can see are muted, so set it by hand and call play().
 // Low Power Mode blocks autoplay completely: then start on the first touch.
-function AutoplayVideo({ src, poster }) {
+function AutoplayVideo({ src, poster, position = 'center' }) {
   const ref = React.useRef(null);
   useEffect(() => {
     const v = ref.current;
@@ -34,7 +34,7 @@ function AutoplayVideo({ src, poster }) {
     return () => { cleanup(); document.removeEventListener('visibilitychange', onVis); v.removeEventListener('playing', cleanup); };
   }, [src]);
   return <video ref={ref} src={src} poster={poster} autoPlay muted loop playsInline preload="auto" aria-hidden="true"
-    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />;
+    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: position }} />;
 }
 
 // ── Grayscale photo / video block ─────────────────────────────────────
@@ -59,7 +59,7 @@ function BWPhoto({ caption = '', children, style = {}, tone = 'crowd', src, vide
     }}>
       <style>{`@keyframes kb { from { transform: scale(1.0) translate(0,0) } to { transform: scale(1.18) translate(-2%, -1%) } }`}</style>
       {src && <img src={src} alt={caption} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition, animation: kenBurns ? 'kb 14s ease-in-out infinite alternate' : 'none' }} />}
-      {video && <AutoplayVideo src={video} poster={src} />}
+      {video && <AutoplayVideo src={video} poster={src} position={objectPosition} />}
       {!src && !video && kenBurns && <div aria-hidden style={{ position: 'absolute', inset: 0, animation: 'kb 14s ease-in-out infinite alternate', backgroundImage: palettes[tone] || palettes.crowd, backgroundSize: 'cover' }} />}
       <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', mixBlendMode: 'overlay', opacity: .4, backgroundImage: 'radial-gradient(rgba(255,255,255,.2) 1px, transparent 1px)', backgroundSize: '3px 3px' }} />
       {caption && <div style={{ position: 'absolute', left: 12, bottom: 10, color: 'rgba(255,255,255,.55)', fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 9, letterSpacing: '.18em', textTransform: 'uppercase' }}>{caption}</div>}
@@ -74,7 +74,7 @@ function MonoNav({ inverted = false }) {
   const ink  = '#fafafa';
   const link = { color: ink, textDecoration: 'none', fontSize: 11, fontWeight: 500, letterSpacing: '.18em', textTransform: 'uppercase' };
   const logo = 'assets/logo-white.png';
-  const NAV = [['Home','/'],['Events','/events'],['Gallery','/gallery'],['Team','/team'],['Contact','/contact']];
+  const NAV = [['Home','/'],['Events','/events'],['ISI 2027','/intro'],['Gallery','/gallery'],['Team','/team'],['Contact','/contact']];
 
   return (
     <>
@@ -579,7 +579,7 @@ function MobileMonoNav({ inverted = true }) {
         transition: 'opacity 0.3s ease',
         color: '#fafafa',
       }}>
-        {[['Home','/'],['Events','/events'],['Gallery','/gallery'],['Team','/team'],['Contact','/contact']].map(([label, href]) => (
+        {[['Home','/'],['Events','/events'],['ISI 2027','/intro'],['Gallery','/gallery'],['Team','/team'],['Contact','/contact']].map(([label, href]) => (
           <a key={label} href={href}
             onClick={() => { setOpen(false); track(`Mobile Overlay – ${label}`, 'navigation'); }}
             style={{
