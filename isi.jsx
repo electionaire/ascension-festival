@@ -198,7 +198,8 @@ function IsiPictures() {
 // ── Coming soon CTA ──────────────────────────────────────────────────────
 function IsiComingSoon() {
   return (
-    <section className="af-reveal af-isi-sec" style={{ padding: '40px 48px 110px', textAlign: 'center' }}>
+    <section style={{ textAlign: 'center' }}>
+      <div className="af-reveal af-isi-sec" style={{ padding: '40px 48px 64px' }}>
       <div style={{ ...isiEyebrow, marginBottom: 22 }}>International Student Intro 2027</div>
       <h2 className="af-isi-h2 af-isi-big" style={{ ...isiH2, fontSize: 112, lineHeight: 0.92 }}>
         Coming <span style={{ fontStyle: 'italic', fontWeight: 200 }}>soon.</span>
@@ -210,6 +211,12 @@ function IsiComingSoon() {
         style={{ ...isiBtn, background: '#fafafa', color: '#000', border: '1px solid #fafafa', fontWeight: 700 }}>
         Follow @ascensionfestival.nl →
       </a>
+      </div>
+      {/* Eindhoven at night, full width under the call to action */}
+      <div aria-hidden className="af-isi-city" style={{ position: 'relative', height: 380, overflow: 'hidden' }}>
+        <img loading="lazy" src="assets/eindhoven-city-isi.jpg" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 30%', display: 'block' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, #000 100%)', pointerEvents: 'none' }} />
+      </div>
     </section>
   );
 }
