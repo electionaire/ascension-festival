@@ -10,10 +10,10 @@ const pageRoot = {
 };
 
 // ── Shared page header ─────────────────────────────────────────────────
-function PageHeader({ eyebrow, title, italic, lead, subhead, photo, height = 720, photoPosition = 'center' }) {
+function PageHeader({ eyebrow, title, italic, lead, subhead, photo, video, height = 720, photoPosition = 'center' }) {
   return (
     <section className="af-page-header" style={{ position: 'relative', height }}>
-      {photo && <BWPhoto src={photo} caption="" objectPosition={photoPosition} style={{ position: 'absolute', inset: 0 }} />}
+      {photo && <BWPhoto src={photo} video={video} caption="" objectPosition={photoPosition} style={{ position: 'absolute', inset: 0 }} />}
       {photo && <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,.4) 0%, rgba(0,0,0,.15) 45%, rgba(0,0,0,.72) 100%)' }} />}
       <MonoNav inverted={!!photo} />
       <div className="af-page-header-content" style={{ position: 'absolute', left: 56, right: 56, bottom: 56, color: '#fafafa' }}>
@@ -1161,4 +1161,4 @@ function LegalPage() {
   );
 }
 
-Object.assign(window, { TicketsPage, GalleryPage, EventsPage, ContactPage, TeamPage, LegalPage });
+Object.assign(window, { TicketsPage, GalleryPage, EventsPage, ContactPage, TeamPage, LegalPage, PageHeader, Lightbox, ALBUMS, ALBUM_LAYOUTS, pageRoot });

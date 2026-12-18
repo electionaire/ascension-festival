@@ -341,3 +341,27 @@ img, video, svg { max-width: 100%; }
   background: #fafafa !important;
   color: #000 !important;
 }
+
+/* ── International Student Intro page (/intro) ──────────────────────────── */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .af-isi-split { grid-template-columns: 1fr !important; gap: 28px !important; }
+  .af-isi-h2 { font-size: 48px !important; }
+  .af-isi-big { font-size: 88px !important; }
+  .af-isi-collage { grid-template-rows: 200px 200px !important; }
+  .af-isi-cards h3, .af-isi-cards > a > div:last-child > div:first-child { font-size: 24px !important; }
+}
+@media (max-width: 767px) {
+  .af-isi-sec { padding-left: 22px !important; padding-right: 22px !important; padding-bottom: 72px !important; }
+  .af-isi-h2 { font-size: 38px !important; line-height: 1.02 !important; }
+  .af-isi-big { font-size: 64px !important; }
+  .af-isi-split { grid-template-columns: 1fr !important; gap: 22px !important; margin-bottom: 36px !important; }
+  .af-isi-palm { height: 45% !important; opacity: .45 !important; }
+  .af-isi-stats { grid-template-columns: repeat(2, 1fr) !important; gap: 28px 16px !important; padding: 32px 22px !important; }
+  .af-isi-collage { grid-template-rows: 150px 150px !important; }
+  .af-isi-cards { grid-template-columns: 1fr !important; }
+  .af-isi-cards > a { aspect-ratio: 4 / 3.4 !important; }
+  .af-gallery-grid > .af-isi-video-tile { grid-column: 1 / -1 !important; height: auto !important; aspect-ratio: 1 / 1; }
+  .af-gallery-grid > .af-isi-wide-m { grid-column: 1 / -1 !important; height: 220px !important; }
+}
+/* /intro: the trailer always runs full width at its own 2.39:1 shape */
+.af-gallery-grid > .af-isi-trailer-tile { grid-column: 1 / -1 !important; height: auto !important; aspect-ratio: 1600 / 670; }
