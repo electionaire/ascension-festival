@@ -352,6 +352,7 @@ img, video, svg { max-width: 100%; }
 }
 @media (max-width: 767px) {
   .af-isi-sec { padding-left: 22px !important; padding-right: 22px !important; padding-bottom: 72px !important; }
+  .af-isi-city { height: 200px !important; }
   .af-isi-h2 { font-size: 38px !important; line-height: 1.02 !important; }
   .af-isi-big { font-size: 64px !important; }
   .af-isi-split { grid-template-columns: 1fr !important; gap: 22px !important; margin-bottom: 36px !important; }
