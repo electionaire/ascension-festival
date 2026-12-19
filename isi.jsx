@@ -11,10 +11,9 @@ const isiBody = { fontFamily: 'Montserrat', fontWeight: 400, fontSize: 16, lineH
 const isiEyebrow = { ...monoStyles.mono, opacity: .55, fontSize: 10, marginBottom: 18 };
 const isiBtn  = { display: 'inline-block', color: '#fafafa', border: '1px solid rgba(255,255,255,.7)', padding: '14px 24px', textDecoration: 'none', ...monoStyles.mono, fontSize: 11, WebkitTapHighlightColor: 'transparent' };
 
-// ── Video tile that plays only while on screen, with an optional sound toggle ─
-function IsiVideo({ src, poster, label, sound = true }) {
+// ── Video tile: muted, plays only while on screen ────────────────────────
+function IsiVideo({ src, poster, label }) {
   const ref = React.useRef(null);
-  const [muted, setMuted] = React.useState(true);
   React.useEffect(() => {
     const v = ref.current;
     if (!v) return;
@@ -26,23 +25,10 @@ function IsiVideo({ src, poster, label, sound = true }) {
     io.observe(v);
     return () => io.disconnect();
   }, [src]);
-  const toggle = (e) => {
-    e.stopPropagation();
-    const v = ref.current;
-    if (!v) return;
-    v.muted = !v.muted;
-    setMuted(v.muted);
-    if (!v.muted) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
-    track(`ISI Page – Video ${v.muted ? 'Mute' : 'Sound On'}: ${label}`, 'media');
-  };
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#0a0a0a' }}>
       <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" aria-label={label}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-      {sound && <button onClick={toggle} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-        style={{ position: 'absolute', right: 14, bottom: 14, background: 'rgba(0,0,0,.55)', color: '#fafafa', border: '1px solid rgba(255,255,255,.35)', padding: '9px 14px', cursor: 'pointer', ...monoStyles.mono, fontSize: 9, backdropFilter: 'blur(6px)', WebkitTapHighlightColor: 'transparent' }}>
-        {muted ? 'Sound on ♪' : 'Sound off'}
-      </button>}
     </div>
   );
 }
@@ -96,7 +82,7 @@ function IsiHistory() {
           <h2 className="af-isi-h2" style={isiH2}>Where it <span style={{ fontStyle: 'italic' }}>started.</span></h2>
         </div>
         <p style={{ ...isiBody, margin: 0, maxWidth: 420 }}>
-          The first edition: three Fridays in September and October 2026, with residents Baray and Chab on every night.
+          The first edition: three Fridays in September and October 2026.
         </p>
       </div>
 
@@ -144,7 +130,7 @@ function IsiHistory() {
   );
 }
 
-// ── 03 · In pictures (+ the trailer, muted, and one video tile) ──────────
+// ── 03 · In pictures (+ the trailer and one video tile, both muted) ──────
 const ISI_PHOTOS = [
   { video: 'assets/ascension-trailer.mp4', poster: 'assets/ascension-trailer-poster.jpg', trailer: true, label: 'Ascension trailer' },
   { src: 'assets/gallery/ob76.jpg', col: 'span 4', h: 340 },
@@ -181,7 +167,7 @@ function IsiPictures() {
               style={p.trailer
                 ? { gridColumn: '1 / -1', aspectRatio: '1600 / 670', position: 'relative', overflow: 'hidden' }
                 : { gridColumn: p.col, height: p.h, position: 'relative', overflow: 'hidden' }}>
-              <IsiVideo src={p.video} poster={p.poster} label={p.label} sound={!p.trailer} />
+              <IsiVideo src={p.video} poster={p.poster} label={p.label} />
             </div>
           ) : (
             <div key={p.src} className={p.wideOnPhone ? 'af-photo-item af-isi-wide-m' : 'af-photo-item'} style={{ gridColumn: p.col, height: p.h, position: 'relative' }}
@@ -195,22 +181,160 @@ function IsiPictures() {
   );
 }
 
-// ── Coming soon CTA ──────────────────────────────────────────────────────
+// ── Pre-registration (POST /api/preregister.php → CSV outside the web root) ─
+const PREREG_YEARS = ['2024 or earlier', '2025', '2026', '2027', '2028 or later'];
+const PREREG_EMPTY = { name: '', dob: '', email: '', street: '', postcode: '', city: '', country: '', year: '', consent: false, website: '' };
+
+const preregLabel = { ...monoStyles.mono, display: 'block', fontSize: 10, opacity: .7, marginBottom: 8, textAlign: 'left' };
+const preregInput = (bad) => ({
+  width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,.04)', color: '#fafafa',
+  border: `1px solid ${bad ? '#ff8a9a' : 'rgba(255,255,255,.3)'}`, borderRadius: 0, padding: '0 14px', height: 50,
+  fontFamily: 'Montserrat', fontSize: 16, fontWeight: 400, outline: 'none', colorScheme: 'dark', WebkitAppearance: 'none',
+});
+const preregErr = { fontFamily: 'Montserrat', fontSize: 12, color: '#ff8a9a', marginTop: 6, textAlign: 'left' };
+
+function PreregField({ id, label, span, error, children }) {
+  return (
+    <div className={`af-prereg-f af-prereg-s${span}`} style={{ gridColumn: `span ${span}` }}>
+      <label htmlFor={`prereg-${id}`} style={preregLabel}>{label}</label>
+      {children}
+      {error && <div id={`prereg-${id}-err`} style={preregErr}>{error}</div>}
+    </div>
+  );
+}
+
+function IsiPreregister() {
+  const [v, setV] = React.useState(PREREG_EMPTY);
+  const [errors, setErrors] = React.useState({});
+  const [status, setStatus] = React.useState('idle'); // idle | sending | done
+  const [message, setMessage] = React.useState('');
+  const opened = React.useRef(Date.now());
+  const started = React.useRef(false);
+  const today = new Date().toISOString().slice(0, 10);
+
+  const set = (k) => (e) => {
+    const val = e && e.target ? (e.target.type === 'checkbox' ? e.target.checked : e.target.value) : e;
+    setV((o) => ({ ...o, [k]: val }));
+    if (errors[k]) setErrors((o) => { const n = { ...o }; delete n[k]; return n; });
+    if (!started.current) { started.current = true; track('ISI Page – Pre-register Start', 'engagement'); }
+  };
+  const input = (k, type, autoComplete, extra = {}) => (
+    <input id={`prereg-${k}`} name={k} type={type} value={v[k]} onChange={set(k)} autoComplete={autoComplete} required
+      aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `prereg-${k}-err` : undefined}
+      style={preregInput(errors[k])} {...extra} />
+  );
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (status === 'sending') return;
+    setStatus('sending'); setMessage('');
+    try {
+      const res = await fetch('/api/preregister.php', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...v, elapsed: Date.now() - opened.current }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        setStatus('done');
+        track('ISI Page – Pre-register Done', 'conversion');
+        return;
+      }
+      setErrors(data.fields || {});
+      setMessage(data.error || 'Something went wrong. Please try again.');
+      track('ISI Page – Pre-register Error', 'engagement');
+    } catch (err) {
+      setMessage('No connection. Check your internet and try again.');
+    }
+    setStatus('idle');
+  };
+
+  if (status === 'done') {
+    return (
+      <div role="status" style={{ maxWidth: 560, margin: '0 auto', padding: '40px 0 8px' }}>
+        <div style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 40, letterSpacing: '-0.02em', lineHeight: 1.05 }}>
+          You're on the <span style={{ fontStyle: 'italic', fontWeight: 200 }}>list.</span>
+        </div>
+        <p style={{ ...isiBody, margin: '18px auto 28px' }}>
+          We'll email {v.email} as soon as dates, venues and tickets for ISI 2027 are out.
+        </p>
+        <a href={ISI_INSTAGRAM} target="_blank" rel="noopener" onClick={() => track('ISI Page – Follow Instagram (after pre-register)', 'social')} style={isiBtn}>
+          Follow @ascensionfestival.nl →
+        </a>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} noValidate style={{ maxWidth: 760, margin: '0 auto', textAlign: 'left' }}>
+      <div className="af-prereg-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '22px 16px' }}>
+        <PreregField id="name" label="Full name" span={3} error={errors.name}>{input('name', 'text', 'name', { maxLength: 100 })}</PreregField>
+        <PreregField id="email" label="Email" span={3} error={errors.email}>{input('email', 'email', 'email', { maxLength: 254, inputMode: 'email' })}</PreregField>
+        <PreregField id="dob" label="Date of birth" span={2} error={errors.dob}>{input('dob', 'date', 'bday', { min: '1926-01-01', max: today })}</PreregField>
+        <PreregField id="street" label="Street and house number" span={4} error={errors.street}>{input('street', 'text', 'street-address', { maxLength: 120 })}</PreregField>
+        <PreregField id="postcode" label="Postcode" span={2} error={errors.postcode}>{input('postcode', 'text', 'postal-code', { maxLength: 12 })}</PreregField>
+        <PreregField id="city" label="City" span={2} error={errors.city}>{input('city', 'text', 'address-level2', { maxLength: 80 })}</PreregField>
+        <PreregField id="country" label="Country" span={2} error={errors.country}>{input('country', 'text', 'country-name', { maxLength: 60 })}</PreregField>
+
+        <div className="af-prereg-f af-prereg-s6" style={{ gridColumn: 'span 6' }}>
+          <div id="prereg-year-label" style={preregLabel}>Year you came, or are coming, to Eindhoven</div>
+          <div role="radiogroup" aria-labelledby="prereg-year-label" aria-describedby={errors.year ? 'prereg-year-err' : undefined} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {PREREG_YEARS.map((y) => {
+              const on = v.year === y;
+              return (
+                <button key={y} type="button" role="radio" aria-checked={on} onClick={() => set('year')(y)}
+                  style={{ ...monoStyles.mono, fontSize: 11, padding: '12px 16px', cursor: 'pointer', borderRadius: 0,
+                    background: on ? '#fafafa' : 'transparent', color: on ? '#000' : '#fafafa', fontWeight: on ? 700 : 500,
+                    border: `1px solid ${errors.year ? '#ff8a9a' : on ? '#fafafa' : 'rgba(255,255,255,.3)'}`, WebkitTapHighlightColor: 'transparent' }}>
+                  {y}
+                </button>
+              );
+            })}
+          </div>
+          {errors.year && <div id="prereg-year-err" style={preregErr}>{errors.year}</div>}
+        </div>
+
+        <div className="af-prereg-f af-prereg-s6" style={{ gridColumn: 'span 6' }}>
+          <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer', fontFamily: 'Montserrat', fontSize: 13, lineHeight: 1.6, opacity: .85 }}>
+            <input type="checkbox" checked={v.consent} onChange={set('consent')} aria-invalid={!!errors.consent}
+              style={{ width: 18, height: 18, marginTop: 2, flex: '0 0 auto', accentColor: '#fafafa' }} />
+            <span>
+              I agree that Ascension keeps these details to email me about ISI 2027. I can ask for them to be deleted at any time
+              {' '}(<a href="/legal" target="_blank" rel="noopener" style={{ color: '#fafafa' }}>privacy</a>).
+            </span>
+          </label>
+          {errors.consent && <div style={preregErr}>{errors.consent}</div>}
+        </div>
+
+        {/* Hidden from people; bots fill it in */}
+        <div aria-hidden style={{ position: 'absolute', left: -9999, width: 1, height: 1, overflow: 'hidden' }}>
+          <label>Website <input type="text" name="website" tabIndex={-1} autoComplete="off" value={v.website} onChange={set('website')} /></label>
+        </div>
+      </div>
+
+      <div style={{ marginTop: 30, display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
+        <button type="submit" disabled={status === 'sending'} className="af-cta-light"
+          style={{ ...isiBtn, background: '#fafafa', color: '#000', border: '1px solid #fafafa', fontWeight: 700, cursor: status === 'sending' ? 'wait' : 'pointer', opacity: status === 'sending' ? .7 : 1 }}>
+          {status === 'sending' ? 'Sending…' : 'Pre-register →'}
+        </button>
+        {message && <div role="alert" style={{ ...preregErr, marginTop: 0, fontSize: 13 }}>{message}</div>}
+      </div>
+    </form>
+  );
+}
+
+// ── Coming soon + pre-register ───────────────────────────────────────────
 function IsiComingSoon() {
   return (
-    <section style={{ textAlign: 'center' }}>
+    <section id="preregister" style={{ textAlign: 'center', scrollMarginTop: 40 }}>
       <div className="af-reveal af-isi-sec" style={{ padding: '40px 48px 64px' }}>
       <div style={{ ...isiEyebrow, marginBottom: 22 }}>International Student Intro 2027</div>
       <h2 className="af-isi-h2 af-isi-big" style={{ ...isiH2, fontSize: 112, lineHeight: 0.92 }}>
         Coming <span style={{ fontStyle: 'italic', fontWeight: 200 }}>soon.</span>
       </h2>
-      <p style={{ ...isiBody, maxWidth: 480, margin: '24px auto 32px' }}>
-        Dates, venues, lineup and tickets are announced on Instagram first.
+      <p style={{ ...isiBody, maxWidth: 520, margin: '24px auto 40px' }}>
+        Pre-register and you'll be the first to hear about dates, venues, lineup and tickets.
       </p>
-      <a href={ISI_INSTAGRAM} target="_blank" rel="noopener" className="af-cta-light" onClick={() => track('ISI Page – Follow Instagram', 'social')}
-        style={{ ...isiBtn, background: '#fafafa', color: '#000', border: '1px solid #fafafa', fontWeight: 700 }}>
-        Follow @ascensionfestival.nl →
-      </a>
+      <IsiPreregister />
       </div>
       {/* Eindhoven at night, full width under the call to action */}
       <div aria-hidden className="af-isi-city" style={{ position: 'relative', height: 380, overflow: 'hidden' }}>
@@ -263,14 +387,14 @@ function IsiHero() {
         <div style={{ ...monoStyles.mono, marginTop: mobile ? 20 : 32, fontSize: mobile ? 14 : 22, fontWeight: 600, letterSpacing: mobile ? '.26em' : '.32em', color: '#fafafa', textShadow: '0 2px 18px rgba(0,0,0,.6)' }}>
           Coming soon
         </div>
-        <a href={ISI_INSTAGRAM} target="_blank" rel="noopener" className="af-cta-light"
-          onClick={() => track(`${mobile ? 'Mobile ' : ''}ISI Hero – Follow Instagram`, 'social')}
+        <a href="#preregister" className="af-cta-light"
+          onClick={() => track(`${mobile ? 'Mobile ' : ''}ISI Hero – Pre-register`, 'cta')}
           style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 6, marginTop: mobile ? 22 : 30,
             background: '#fafafa', color: '#000', textDecoration: 'none', padding: mobile ? '14px 22px' : '16px 30px',
             boxShadow: '0 10px 40px rgba(0,0,0,.35)', WebkitTapHighlightColor: 'transparent' }}>
-          <span style={{ ...monoStyles.mono, fontSize: mobile ? 11 : 12, fontWeight: 700, color: '#000' }}>Get notified →</span>
+          <span style={{ ...monoStyles.mono, fontSize: mobile ? 11 : 12, fontWeight: 700, color: '#000' }}>Pre-register →</span>
           <span style={{ ...monoStyles.mono, fontSize: mobile ? 8 : 9, color: '#000', opacity: .6, letterSpacing: '.16em' }}>
-            Dates · venues · lineup on Instagram first
+            Be the first to hear dates · venues · lineup
           </span>
         </a>
       </div>

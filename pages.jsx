@@ -1017,7 +1017,7 @@ function TeamPage() {
 }
 
 // ── LEGAL & PRIVACY ────────────────────────────────────────────────────
-const LEGAL_UPDATED = '5 November 2026';
+const LEGAL_UPDATED = '19 December 2026';
 
 const LEGAL_SECTIONS = [
   {
@@ -1051,17 +1051,18 @@ const LEGAL_SECTIONS = [
   {
     num: '04', title: 'What data we collect on this site',
     body: [
-      'This website has no accounts, no checkout and no contact form. We collect only the following:',
+      'This website has no accounts and no checkout. We collect only the following:',
     ],
     list: [
       ['Analytics data', 'We use Google Analytics to understand how the site is used — pages viewed, links and buttons clicked, approximate location derived from your IP address, and basic device and browser information. This is pseudonymised and we do not use it to identify you personally.'],
+      ['ISI 2027 pre-registration', 'If you pre-register for the International Student Intro 2027 on ascensionfestival.nl/intro, we receive your name, date of birth, address, email address and the year you came, or are coming, to Eindhoven. We use these only to email you about ISI 2027 and to understand who our events are for. We ask your date of birth because you need to be 16 or older to pre-register.'],
       ['Correspondence', 'If you email us, we receive your email address and whatever you choose to put in your message, and we keep that correspondence so we can deal with your request.'],
     ],
   },
   {
     num: '05', title: 'Why we process it, and on what basis',
     body: [
-      'We rely on our legitimate interest in operating, securing and improving this website and our events (Article 6(1)(f) GDPR), and on your consent where consent is required for analytics cookies (Article 6(1)(a) GDPR). Where you buy a ticket, we process data to perform our contract with you (Article 6(1)(b) GDPR), and we keep accounting records to meet our legal obligations (Article 6(1)(c) GDPR).',
+      'We rely on our legitimate interest in operating, securing and improving this website and our events (Article 6(1)(f) GDPR), and on your consent where consent is required for analytics cookies and when you pre-register for ISI 2027 (Article 6(1)(a) GDPR). You can withdraw that consent at any time by emailing info@ascensionfestival.nl, and we will delete your pre-registration. Where you buy a ticket, we process data to perform our contract with you (Article 6(1)(b) GDPR), and we keep accounting records to meet our legal obligations (Article 6(1)(c) GDPR).',
     ],
   },
   {
@@ -1082,7 +1083,7 @@ const LEGAL_SECTIONS = [
     num: '08', title: 'Who we share data with, and for how long',
     body: [
       'We share personal data only with our analytics provider, our ticketing partner, the venues hosting an event where that is necessary for entry or safety, and public authorities where we are legally required to do so. We do not sell personal data.',
-      'Analytics data is retained for up to 14 months. Email correspondence is kept for as long as needed to handle your request and a reasonable period afterwards. Accounting records are kept for seven years, as required by Dutch law.',
+      'Analytics data is retained for up to 14 months. ISI 2027 pre-registrations are deleted once ISI 2027 is over, and by 31 December 2027 at the latest. Email correspondence is kept for as long as needed to handle your request and a reasonable period afterwards. Accounting records are kept for seven years, as required by Dutch law.',
     ],
   },
   {

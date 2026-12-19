@@ -1,0 +1,13 @@
+# /api — only the pre-registration endpoint is reachable
+Options -Indexes
+<FilesMatch ".*">
+  Require all denied
+</FilesMatch>
+<Files "preregister.php">
+  Require all granted
+</Files>
+
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex"
+  Header always set Cache-Control "no-store"
+</IfModule>
