@@ -12,6 +12,7 @@ It's plain HTML, CSS and JS with no build step, plus three small PHP endpoints. 
 | `api/e.php` → `/api/e` | Conversions API relay. Adds IP and user agent, validates, and forwards to Meta. |
 | `api/stock.php` → `/api/stock` | The live ticket round, price and scarcity from pretix, cached for 60 s. |
 | `api/pretix.php` → `/api/pretix` | pretix webhook. Each paid order becomes a Meta `Purchase`. |
+| `api/p.php` → `/p/<code>` | A promoter's own link: straight to the ticket shop with their code (see "Promoter links"). |
 | `api/lib.php` | Shared code. Blocked from the web. |
 | `config.example.php` | Template for the server secrets (see "Go live"). |
 | `media/` | Hero loop, made from `assets/hero-miguelito.mp4` and reordered so it opens on Miguelito's face. Poster, crowd photos (`crowd-N.webp` 480×640 crops for the strip, `crowd-N-full.webp` full frame for the photo viewer, from `assets/gallery/` cf4, cf12, cf16, cf38, cf46, cf49, cf52, cf81) and logos. |
@@ -32,6 +33,12 @@ It's plain HTML, CSS and JS with no build step, plus three small PHP endpoints. 
 
    This file is outside the web root and never in git.
 6. **Test**: open `https://go.ascensionfestival.nl/?debug=1&meta_test=TEST12345`, using the code from Events Manager → *Test events*. Accept cookies, tap the ticket button, and check that each event arrives twice, once from the browser and once from the server, and is shown as deduplicated.
+
+## Promoter links
+
+Promoters share `go.ascensionfestival.nl/p/<code>` (their page on the platform shows it). `api/p.php` asks the platform server to server which promoter code the link is for (`GET <platform.url>/api/promoter-links/<code>` with the header `X-Link-Key: <platform.link_secret>`), and sends the visitor straight to the pretix shop with the code filled in. The platform counts the click for that promoter (not link previews or bots). The landing page, GA, the Meta Pixel and the Conversions API never run for these visits, so promoter traffic stays out of the Meta ads numbers. Promoter sales are counted by their code in pretix.
+
+Setup: put the same random string (`openssl rand -hex 24`) in `go-config.php` as `platform.link_secret` and in the platform's `config.local.php` as `promoters.link_secret`. Until the platform has it, promoters keep their old platform links, which keep working.
 
 ## Ad URLs
 

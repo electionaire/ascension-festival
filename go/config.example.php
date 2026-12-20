@@ -30,6 +30,12 @@ return [
         'show_percent_from' => 60, // "X% of Presale 1 gone" from this percentage (101 = never)
     ],
 
+    'platform' => [
+        // Promoters' own links (go.ascensionfestival.nl/p/<code>). The same string as promoters.link_secret in the
+        // platform's config.local.php, e.g. `openssl rand -hex 24`. Empty: /p/ links answer "does not open right now".
+        'link_secret' => '',
+    ],
+
     'purchase' => [
         'enabled' => false,
         // A long random string, e.g. `openssl rand -hex 24`. Webhook URL: https://go.ascensionfestival.nl/api/pretix?key=<this>

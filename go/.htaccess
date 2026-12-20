@@ -18,6 +18,9 @@ RewriteRule ^index\.html$ / [R=301,L]
 # Endpoints: /api/e (Conversions API relay), /api/stock (ticket round), /api/pretix (webhook)
 RewriteRule ^api/(e|stock|pretix)$ api/$1.php [L]
 
+# Promoters' own links: /p/<code> → the ticket shop with their code (api/p.php asks the platform)
+RewriteRule ^p/([A-Za-z0-9]{4,32})/?$ api/p.php?t=$1 [L,QSD]
+
 # Internals and docs stay off the web
 RewriteRule ^api/lib\.php$ - [F,L]
 RewriteRule ^(config\.(example|local)|dev-router)\.php$ - [F,L]

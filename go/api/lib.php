@@ -67,6 +67,10 @@ function config(?string $path = null): mixed
                 'show_left_below' => 100,   // show "Only N left" when fewer than this remain in the round (0 = never)
                 'show_percent_from' => 60,  // show "X% gone" from this percentage (101 = never)
             ],
+            'platform' => [
+                'url' => 'https://platform.ascensionfestival.nl',
+                'link_secret' => '',        // promoters' links (/p/<code>): the same as promoters.link_secret in the platform's config
+            ],
             'purchase' => [
                 'enabled' => false,         // pretix webhook → Meta Purchase
                 'webhook_key' => '',        // long random string; the webhook URL is /api/pretix?key=<this>
