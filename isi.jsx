@@ -11,6 +11,157 @@ const isiBody = { fontFamily: 'Montserrat', fontWeight: 400, fontSize: 16, lineH
 const isiEyebrow = { ...monoStyles.mono, opacity: .55, fontSize: 10, marginBottom: 18 };
 const isiBtn  = { display: 'inline-block', color: '#fafafa', border: '1px solid rgba(255,255,255,.7)', padding: '14px 24px', textDecoration: 'none', ...monoStyles.mono, fontSize: 11, WebkitTapHighlightColor: 'transparent' };
 
+// ── Poster decor (from the ISI 2027 cover): planets, stars, shooting stars, the plains ──
+// Planets are the cover's NASA photos (public domain) in the dusk tints, rendered by
+// ~/ISI2027/source (nibera_space.planet_png). Silhouettes: Catharinakerk, Evoluon, the Blob.
+const ISI_PLANET = {
+  jupiter:  'assets/isi/planet-jupiter.webp',
+  mars:     'assets/isi/planet-mars.webp',
+  callisto: 'assets/isi/planet-callisto.webp',
+  // the same planets lit like the hero video: red stage light from the rig above, a teal bounce from the screen
+  'hero-jupiter':  'assets/isi/planet-hero-jupiter.webp',
+  'hero-mars':     'assets/isi/planet-hero-mars.webp',
+  'hero-callisto': 'assets/isi/planet-hero-callisto.webp',
+};
+
+// Slow hover: each planet bobs on its own period so they never move in step
+function IsiPlanet({ name, size, style, dur = 9, delay = 0, drift = 10, className = '', imgClass = '', eager = false }) {
+  return (
+    <span aria-hidden className={`af-isi-orbit ${className}`}
+      style={{ position: 'absolute', display: 'block', width: size, height: size, pointerEvents: 'none', zIndex: 0,
+        '--rx': `${Math.round(drift * 2.4)}px`, animationDuration: `${dur}s`, animationDelay: `${-delay}s`, ...style }}>
+      <img src={ISI_PLANET[name]} alt="" width={size} height={size} loading={eager ? 'eager' : 'lazy'} draggable="false"
+        className={`af-isi-planet ${imgClass}`}
+        style={{ display: 'block', width: '100%', height: '100%', userSelect: 'none',
+          '--ry': `${Math.round(drift * 1.5)}px`, animationDuration: `${dur}s`, animationDelay: `${-(delay + dur / 2)}s` }} />
+    </span>
+  );
+}
+
+function isiRng(seed) { let s = seed >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
+
+// Star field, fixed per seed. A quarter of the stars twinkle.
+function IsiStars({ count = 60, seed = 1, style, className = '' }) {
+  const stars = React.useMemo(() => {
+    const r = isiRng(seed);
+    return Array.from({ length: count }, () => {
+      const big = r() > .88;
+      return { x: r() * 100, y: r() * 100, s: big ? 1.6 + r() * 1.2 : .7 + r() * .8, o: .3 + r() * .6,
+        tw: r() < .25, d: 3 + r() * 5, dl: r() * 8, warm: r() < .3 };
+    });
+  }, [count, seed]);
+  return (
+    <div aria-hidden className={`af-isi-stars ${className}`} style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0, ...style }}>
+      {stars.map((s, i) => (
+        <span key={i} className={s.tw ? 'af-isi-star af-isi-tw' : 'af-isi-star af-isi-tw-soft'}
+          style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, '--o': s.o, opacity: s.o,
+            background: s.warm ? '#ffd9c2' : '#f2e8ff', animationDuration: `${s.d}s`, animationDelay: `${-s.dl}s` }} />
+      ))}
+    </div>
+  );
+}
+
+// Shooting stars: each crosses once per cycle, at its own angle and time
+function IsiShootingStars({ items }) {
+  return (
+    <div aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
+      {items.map((s, i) => (
+        <span key={i} className="af-isi-shoot"
+          style={{ top: s.top, left: s.left, '--a': `${s.angle}deg`, '--len': `${s.len || 130}px`, '--dist': `${s.dist || 420}px`,
+            animationDuration: `${s.dur || 11}s`, animationDelay: `${s.delay || 0}s` }} />
+      ))}
+    </div>
+  );
+}
+
+// The plains: three ridges like the poster's (far violet, mid navy, near ink), drawn in a
+// 1600x140 box stretched to the page width. The same function places the silhouettes on them.
+const ISI_RIDGE_W = 1600, ISI_RIDGE_H = 140;
+const ISI_RIDGES = [
+  { seed: 11, base: 40, amp: 16, color: '#3a2a6a' },
+  { seed: 23, base: 64, amp: 11, color: '#1c2150' },
+  { seed: 37, base: 88, amp: 8,  color: '#0e1230' },
+].map((rd) => {
+  const r = isiRng(rd.seed);
+  return { ...rd, ph: [r(), r(), r(), r(), r()].map(v => v * Math.PI * 2) };
+});
+const ISI_FREQ = [1.1, 2.7, 5.3, 11.9, 23.7], ISI_WT = [.46, .27, .15, .08, .04];
+function isiRidgeY(rd, x) {
+  let y = 0;
+  for (let i = 0; i < 5; i++) y += ISI_WT[i] * Math.sin(x / ISI_RIDGE_W * ISI_FREQ[i] * Math.PI * 2 + rd.ph[i]);
+  return rd.base + rd.amp * 1.5 * y;
+}
+function isiRidgePath(rd) {
+  let d = `M0 ${ISI_RIDGE_H}`;
+  for (let x = 0; x <= ISI_RIDGE_W; x += 8) d += ` L${x} ${isiRidgeY(rd, x).toFixed(1)}`;
+  return `${d} L${ISI_RIDGE_W} ${ISI_RIDGE_H} Z`;
+}
+
+// Eindhoven on the far plain, at the poster's spots: feet tucked behind the mid ridge
+const ISI_SKYLINE = [
+  { src: 'assets/isi/sil-catharinakerk.png', x: .20, h: 150, hm: 92, alt: 'Catharinakerk' },
+  { src: 'assets/isi/sil-evoluon.png?v=2',       x: .41, h: 47,  hm: 30, alt: 'Evoluon' },
+  { src: 'assets/isi/sil-blob.png',          x: .86, h: 62,  hm: 40, alt: 'The Blob' },
+];
+
+function IsiPlains() {
+  const mobile = useIsiMobile();
+  const ridgeBox = (layers, z) => (
+    <svg aria-hidden viewBox={`0 0 ${ISI_RIDGE_W} ${ISI_RIDGE_H}`} preserveAspectRatio="none"
+      style={{ position: 'absolute', left: 0, bottom: 0, width: '100%', height: ISI_RIDGE_H, display: 'block', zIndex: z }}>
+      {layers.map((rd) => <path key={rd.seed} d={isiRidgePath(rd)} fill={rd.color} />)}
+    </svg>
+  );
+  const midY = (x) => isiRidgeY(ISI_RIDGES[1], x * ISI_RIDGE_W);
+  const nearY = (x) => isiRidgeY(ISI_RIDGES[2], x * ISI_RIDGE_W);
+  const fx = .75;
+  const figH = mobile ? 26 : 36;
+  return (
+    <div aria-hidden className="af-isi-plains" style={{ position: 'relative', height: mobile ? 360 : 520, overflow: 'hidden',
+      background: 'linear-gradient(180deg, #000 0%, #05041a 20%, #110c36 40%, #2d1a5e 54%, #5a2779 63%, #9a3a84 70%, #d24f7e 76%, #f2865c 81%, #ffc07a 86%, #ffc07a 100%)' }}>
+      {/* Milky Way: a faint violet-pink band across the sky */}
+      <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: 'linear-gradient(transparent 0%, #000 32%, #000 70%, transparent 85%)', maskImage: 'linear-gradient(transparent 0%, #000 32%, #000 70%, transparent 85%)' }}>
+        <div style={{ position: 'absolute', left: '-30%', right: '-30%', top: '0%', height: '80%', transform: 'rotate(-9deg)',
+          background: 'radial-gradient(ellipse 48% 22% at 55% 50%, rgba(190,120,220,.20) 0%, rgba(120,70,180,.09) 50%, rgba(120,70,180,0) 100%)' }} />
+      </div>
+      <IsiStars count={mobile ? 70 : 140} seed={7} style={{ bottom: '22%', WebkitMaskImage: 'linear-gradient(#000 55%, transparent)', maskImage: 'linear-gradient(#000 55%, transparent)' }} />
+      <IsiShootingStars items={[
+        { top: '10%', left: '78%', angle: 152, delay: 1.5, dur: 9 },
+        { top: '22%', left: '30%', angle: 148, delay: 6, dur: 12, len: 100 },
+      ]} />
+      <IsiPlanet name="jupiter" size={mobile ? 46 : 72} dur={11} delay={2} drift={7} style={{ right: '9%', top: mobile ? '22%' : '14%' }} />
+      <IsiPlanet name="callisto" size={mobile ? 20 : 30} dur={8} delay={5} drift={5} style={{ left: '7%', top: mobile ? '24%' : '26%' }} />
+      {ridgeBox([ISI_RIDGES[0]], 1)}
+      {ISI_SKYLINE.map((s) => (
+        <img key={s.alt} src={s.src} alt="" loading="lazy" draggable="false"
+          style={{ position: 'absolute', zIndex: 2, left: `${s.x * 100}%`, transform: 'translateX(-50%)', height: mobile ? s.hm : s.h, width: 'auto',
+            bottom: ISI_RIDGE_H - (midY(s.x) + 5), pointerEvents: 'none', userSelect: 'none' }} />
+      ))}
+      {ridgeBox([ISI_RIDGES[1]], 3)}
+      {/* the lone figure from the poster, on the near ridge */}
+      <svg viewBox="0 0 14 36" style={{ position: 'absolute', zIndex: 4, left: `${fx * 100}%`, transform: 'translateX(-50%)', height: figH, width: figH * 14 / 36,
+        bottom: ISI_RIDGE_H - (nearY(fx) + 3) }}>
+        <g fill="#070818"><circle cx="7" cy="6" r="5" />
+          <path d="M1,13 L13,13 L14,30 L10,30 L10,36 L8,36 L7,27 L6,36 L4,36 L4,30 L0,30 Z" /></g>
+      </svg>
+      {ridgeBox([ISI_RIDGES[2]], 5)}
+    </div>
+  );
+}
+
+// Footer: the plains, then the usual footer on the dark ground under the near ridge
+function IsiFooter() {
+  return (
+    <div style={{ position: 'relative' }}>
+      <IsiPlains />
+      {/* the ground colour sits on the wrapper, so it is there before the footer fades in */}
+      <div style={{ background: 'linear-gradient(180deg, #0e1230 0%, #0a0c24 45%, #05060f 100%)', marginTop: -1 }}>
+        <MonoFooter style={{ background: 'transparent' }} />
+      </div>
+    </div>
+  );
+}
+
 // ── Video tile: muted, plays only while on screen ────────────────────────
 function IsiVideo({ src, poster, label }) {
   const ref = React.useRef(null);
@@ -37,7 +188,10 @@ function IsiVideo({ src, poster, label }) {
 function IsiAbout() {
   return (
     <section id="about" className="af-reveal af-isi-sec" style={{ padding: '110px 48px 90px', position: 'relative', overflow: 'hidden' }}>
-      <div className="af-isi-split" style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: 72, alignItems: 'center' }}>
+      <IsiStars count={38} seed={3} />
+      <IsiPlanet name="mars" size={96} dur={10} delay={1} className="af-isi-p-about-mars" style={{ right: '6%', top: 22 }} />
+      <IsiPlanet name="callisto" size={26} dur={7.5} delay={3} drift={6} className="af-isi-p-about-cal" style={{ left: '3%', bottom: 34 }} />
+      <div className="af-isi-split" style={{ position: 'relative', zIndex: 1, display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: 72, alignItems: 'center' }}>
         <div className="af-isi-collage" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr', gridTemplateRows: '230px 230px', gap: 8 }}>
           <BWPhoto src="assets/gallery/cf50.jpg" objectPosition="72% 30%" style={{ gridRow: 'span 2' }} />
           <BWPhoto src="assets/gallery/ob79.jpg" objectPosition="center 40%" />
@@ -75,8 +229,10 @@ function IsiHistory() {
   const photos = ISI_2026.reduce((n, e) => n + (ALBUM_LAYOUTS[e.album] || []).length, 0);
   const stats = [['3', 'Nights'], ['3', 'Headliners'], ['3,000', 'Cap at the closing festival'], [String(photos), 'Photos']];
   return (
-    <section className="af-reveal af-isi-sec" style={{ padding: '20px 48px 100px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap', marginBottom: 36 }}>
+    <section className="af-reveal af-isi-sec" style={{ padding: '20px 48px 100px', position: 'relative', overflow: 'hidden' }}>
+      <IsiStars count={30} seed={5} style={{ bottom: 'auto', height: 260 }} />
+      <IsiPlanet name="callisto" size={40} dur={8.5} delay={2} drift={7} className="af-isi-p-hist-cal" style={{ left: '44%', top: 18 }} />
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap', marginBottom: 36 }}>
         <div>
           <div style={isiEyebrow}>§ 02 — History · ISI 2026</div>
           <h2 className="af-isi-h2" style={isiH2}>Where it <span style={{ fontStyle: 'italic' }}>started.</span></h2>
@@ -86,7 +242,7 @@ function IsiHistory() {
         </p>
       </div>
 
-      <div className="af-isi-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+      <div className="af-isi-cards" style={{ position: 'relative', zIndex: 1, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
         {ISI_2026.map((e) => (
           <a key={e.num} href={`/gallery?album=${e.album}`} className="af-photo-item" onClick={() => track(`ISI Page – History Card: ${e.album}`, 'navigation')}
             style={{ position: 'relative', display: 'block', aspectRatio: '3 / 4', overflow: 'hidden', color: '#fafafa', textDecoration: 'none' }}>
@@ -132,14 +288,15 @@ function IsiHistory() {
 
 // ── 03 · In pictures (+ the trailer and one video tile, both muted) ──────
 const ISI_PHOTOS = [
-  { video: 'assets/ascension-trailer.mp4', poster: 'assets/ascension-trailer-poster.jpg', trailer: true, label: 'Ascension trailer' },
+  { video: 'assets/ascension-trailer.mp4?v=2', poster: 'assets/ascension-trailer-poster.jpg?v=2', trailer: true, label: 'Ascension trailer' },
   { src: 'assets/gallery/ob76.jpg', col: 'span 4', h: 340 },
   { src: 'assets/gallery/cf13.jpg', col: 'span 4', h: 340 },
   { src: 'assets/gallery/ob31.jpg', col: 'span 4', h: 340, wideOnPhone: true },
-  { video: 'assets/hero.mp4', poster: 'assets/hero-poster.jpg', col: 'span 8', h: 520, label: 'Ascension in motion' },
-  { src: 'assets/gallery/cf81.jpg', col: 'span 4', h: 520 },
-  { src: 'assets/gallery/ob46.jpg', col: 'span 4', h: 480 },
-  { src: 'assets/gallery/ma49.jpg', col: 'span 8', h: 480, wideOnPhone: true },
+  // Miguelito multicam, ISI 2026 Opening Ball, drop at 32m46s (Ascension Multicam/renders/v5_r2 clip06): vertical, tall tile
+  { video: 'assets/isi-miguelito-multicam.mp4', poster: 'assets/isi-miguelito-multicam-poster.jpg', col: 'span 4', h: 620, label: 'Miguelito at the ISI 2026 Opening Ball' },
+  { src: 'assets/gallery/cf81.jpg', col: 'span 4', h: 620 },
+  { src: 'assets/gallery/ob46.jpg', col: 'span 4', h: 620 },
+  { src: 'assets/gallery/ma49.jpg', col: 'span 12', h: 520, wideOnPhone: true },
 ];
 
 function IsiPictures() {
@@ -147,8 +304,11 @@ function IsiPictures() {
   const stills = ISI_PHOTOS.filter(p => p.src);
   const images = stills.map(p => p.src);
   return (
-    <section className="af-reveal af-isi-sec" style={{ padding: '20px 48px 100px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap', marginBottom: 32 }}>
+    <section className="af-reveal af-isi-sec" style={{ padding: '20px 48px 100px', position: 'relative', overflow: 'hidden' }}>
+      <IsiStars count={26} seed={9} style={{ bottom: 'auto', height: 220 }} />
+      <IsiShootingStars items={[{ top: '30px', left: '62%', angle: 160, delay: 4, dur: 14, len: 110, dist: 360 }]} />
+      <IsiPlanet name="jupiter" size={64} dur={12} delay={4} drift={8} className="af-isi-p-pics-jup" style={{ left: '54%', top: 4 }} />
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap', marginBottom: 32 }}>
         <div>
           <div style={isiEyebrow}>§ 03 — In pictures</div>
           <h2 className="af-isi-h2" style={isiH2}><span style={{ fontStyle: 'italic' }}>Ascension,</span> in pictures.</h2>
@@ -160,7 +320,7 @@ function IsiPictures() {
           ))}
         </div>
       </div>
-      <div className="af-gallery-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 8 }}>
+      <div className="af-gallery-grid" style={{ position: 'relative', zIndex: 1, display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 8 }}>
         {ISI_PHOTOS.map((p, i) => p.video
           ? (
             <div key={p.video} className={p.trailer ? 'af-isi-trailer-tile' : 'af-isi-video-tile'}
@@ -187,7 +347,7 @@ const PREREG_EMPTY = { name: '', dob: '', email: '', street: '', postcode: '', c
 
 const preregLabel = { ...monoStyles.mono, display: 'block', fontSize: 10, opacity: .7, marginBottom: 8, textAlign: 'left' };
 const preregInput = (bad) => ({
-  width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,.04)', color: '#fafafa',
+  width: '100%', boxSizing: 'border-box', background: '#0a0a0a', color: '#fafafa',
   border: `1px solid ${bad ? '#ff8a9a' : 'rgba(255,255,255,.3)'}`, borderRadius: 0, padding: '0 14px', height: 50,
   fontFamily: 'Montserrat', fontSize: 16, fontWeight: 400, outline: 'none', colorScheme: 'dark', WebkitAppearance: 'none',
 });
@@ -325,8 +485,17 @@ function IsiPreregister() {
 // ── Coming soon + pre-register ───────────────────────────────────────────
 function IsiComingSoon() {
   return (
-    <section id="preregister" style={{ textAlign: 'center', scrollMarginTop: 40 }}>
-      <div className="af-reveal af-isi-sec" style={{ padding: '40px 48px 64px' }}>
+    <section id="preregister" style={{ textAlign: 'center', scrollMarginTop: 40, position: 'relative', overflow: 'hidden' }}>
+      <IsiStars count={110} seed={13} />
+      <IsiShootingStars items={[
+        { top: '6%', left: '86%', angle: 150, delay: 0.5, dur: 10 },
+        { top: '30%', left: '18%', angle: 32, delay: 5.5, dur: 13, len: 110 },
+        { top: '58%', left: '94%', angle: 158, delay: 9, dur: 15, len: 90, dist: 340 },
+      ]} />
+      <IsiPlanet name="jupiter" size={170} dur={13} delay={3} drift={12} className="af-isi-p-cs-jup" style={{ left: '7%', top: 30 }} />
+      <IsiPlanet name="mars" size={84} dur={10} delay={6} drift={9} className="af-isi-p-cs-mars" style={{ right: '8%', top: 210 }} />
+      <IsiPlanet name="callisto" size={34} dur={7} delay={1} drift={6} className="af-isi-p-cs-cal" style={{ right: '22%', top: 56 }} />
+      <div className="af-reveal af-isi-sec" style={{ position: 'relative', zIndex: 1, padding: '40px 48px 24px' }}>
       <div style={{ ...isiEyebrow, marginBottom: 22 }}>International Student Intro 2027</div>
       <h2 className="af-isi-h2 af-isi-big" style={{ ...isiH2, fontSize: 112, lineHeight: 0.92 }}>
         Coming <span style={{ fontStyle: 'italic', fontWeight: 200 }}>soon.</span>
@@ -335,11 +504,6 @@ function IsiComingSoon() {
         Pre-register and you'll be the first to hear about dates, venues, lineup and tickets.
       </p>
       <IsiPreregister />
-      </div>
-      {/* Eindhoven at night, full width under the call to action */}
-      <div aria-hidden className="af-isi-city" style={{ position: 'relative', height: 380, overflow: 'hidden' }}>
-        <img loading="lazy" src="assets/eindhoven-city-isi.jpg" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 30%', display: 'block' }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, #000 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, #000 100%)', pointerEvents: 'none' }} />
       </div>
     </section>
   );
@@ -381,8 +545,17 @@ function IsiHero() {
         ? { position: 'absolute', left: 0, right: 0, top: '30%', color: '#fafafa', textAlign: 'center', padding: '0 22px' }
         : { position: 'absolute', left: 0, right: 0, top: '20%', bottom: '20%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '0 60px', textAlign: 'center' }}>
         <h1 style={{ margin: 0, width: '100%', display: 'flex', justifyContent: 'center' }}>
-          <img src={ISI_LOGO} alt="Ascension International Student Intro 2027" width="2400" height="544"
-            style={{ width: mobile ? '88%' : 860, maxWidth: '90%', height: 'auto', display: 'block', opacity: .92, filter: 'drop-shadow(0 0 6px rgba(255,255,255,.45)) drop-shadow(0 0 22px rgba(255,200,170,.3))' }} />
+          <span style={{ position: 'relative', display: 'block', width: mobile ? '88%' : 860, maxWidth: '90%' }}>
+            {/* as on the cover: Jupiter up to the right of the wordmark, Callisto out to the left, Mars low by the "2027" */}
+            <IsiPlanet name="hero-jupiter" imgClass="af-isi-planet-hero" eager size={mobile ? 58 : 118} dur={11} delay={0} drift={mobile ? 6 : 10}
+              style={mobile ? { right: '-2%', top: -66 } : { right: -64, top: -124 }} />
+            <IsiPlanet name="hero-callisto" imgClass="af-isi-planet-hero" eager size={mobile ? 22 : 40} dur={7.5} delay={2} drift={6}
+              style={mobile ? { left: '2%', top: -34 } : { left: -96, top: 8 }} />
+            <IsiPlanet name="hero-mars" imgClass="af-isi-planet-hero" eager size={mobile ? 26 : 56} dur={9.5} delay={4} drift={mobile ? 5 : 7}
+              style={mobile ? { left: '0%', bottom: -40 } : { right: -104, bottom: -36 }} />
+            <img src={ISI_LOGO} alt="Ascension International Student Intro 2027" width="2400" height="544"
+              style={{ position: 'relative', zIndex: 1, width: '100%', height: 'auto', display: 'block', opacity: .92, filter: 'drop-shadow(0 0 6px rgba(255,255,255,.45)) drop-shadow(0 0 22px rgba(255,200,170,.3))' }} />
+          </span>
         </h1>
         <div style={{ ...monoStyles.mono, marginTop: mobile ? 20 : 32, fontSize: mobile ? 14 : 22, fontWeight: 600, letterSpacing: mobile ? '.26em' : '.32em', color: '#fafafa', textShadow: '0 2px 18px rgba(0,0,0,.6)' }}>
           Coming soon
@@ -414,7 +587,7 @@ function IsiPage() {
       <IsiHistory />
       <IsiPictures />
       <IsiComingSoon />
-      <MonoFooter />
+      <IsiFooter />
     </div>
   );
 }

@@ -144,6 +144,21 @@ const EVENTS = [
     headline: true,
   },
 ];
+// Announced, not on sale: listed after EVENTS with a pre-register link instead of tickets.
+// No dates or venues until they are decided (see isi.jsx).
+const COMING_SOON = [
+  {
+    id: 'isi-2027',
+    title: 'International Student Intro 2027',
+    short: "Int'l Student Intro 2027",
+    tag: 'Coming 2027',
+    when: 'Dates TBA',
+    venue: 'Eindhoven',
+    poster: 'assets/events/isi-2027.jpg?v=2',
+    url: '/intro#preregister',
+    cta: 'Pre-register',
+  },
+];
 
 const FAQS = [
   { q: 'What is the minimum age?', a: 'Ascension events are 18+. Bring a valid government ID — passport, EU ID card, or driver\'s license. No ID, no entry. We don\'t make exceptions.' },
@@ -165,5 +180,5 @@ const PAST_EVENTS = [
 
 Object.assign(window, {
   useCountdown, Photo, MarkA, Sunburst, HalftoneField, Marquee,
-  EVENTS, FAQS, PAST_EVENTS, ticketsUrl,
+  EVENTS, COMING_SOON, FAQS, PAST_EVENTS, ticketsUrl,
 });

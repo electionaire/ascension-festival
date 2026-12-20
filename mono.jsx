@@ -188,7 +188,7 @@ function MonoEvents() {
         </h2>
         <span style={{ ...monoStyles.mono, opacity: .55, fontSize: 10 }}>{EVENTS.length > 0 ? `${EVENTS.length} on sale` : 'Nothing on sale right now'}</span>
       </div>
-      {EVENTS.length === 0 && (
+      {EVENTS.length === 0 && COMING_SOON.length === 0 && (
         <div style={{ padding: '40px 0', ...monoStyles.mono, fontSize: 12, opacity: .6 }}>
           No shows announced yet — check back soon.
         </div>
@@ -249,6 +249,26 @@ function MonoEvents() {
             </a>
           );
         })}
+        {COMING_SOON.map((ev) => (
+          <a key={ev.id} href={ev.url} className="af-event-row" onClick={() => track(`Events List – ${ev.cta}: ${ev.title}`, 'cta')} style={{ display: 'grid', alignItems: 'center', padding: '28px 0', gridTemplateColumns: '120px 100px 1.5fr 1fr 140px', gap: 24, color: 'inherit', textDecoration: 'none' }}>
+            <img src={ev.poster} alt={ev.title} style={{ width: 120, height: 120, objectFit: 'cover', display: 'block' }} />
+            <div>
+              <div style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 30, lineHeight: 1, letterSpacing: '-0.03em' }}>2027</div>
+              <div style={{ ...monoStyles.mono, opacity: .7, marginTop: 8, fontSize: 10 }}>{ev.when}</div>
+            </div>
+            <div>
+              <div style={{ fontFamily: 'Montserrat', fontWeight: 500, fontSize: 22, lineHeight: 1.15, letterSpacing: '-0.005em' }}>{ev.title}</div>
+              <div style={{ ...monoStyles.mono, opacity: .55, marginTop: 8, fontSize: 10 }}>{ev.tag} · Pre-registration open</div>
+            </div>
+            <div style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 14 }}>
+              <div>{ev.venue}</div>
+              <div style={{ ...monoStyles.mono, opacity: .55, marginTop: 6, fontSize: 10 }}>Venues TBA</div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <span className="af-link" style={{ color: '#fafafa', borderBottom: '1px solid #fafafa', paddingBottom: 3, ...monoStyles.mono, fontSize: 11 }}>{ev.cta} →</span>
+            </div>
+          </a>
+        ))}
       </div>
     </section>
   );
@@ -290,9 +310,9 @@ function MonoGalleryStrip() {
 }
 
 // ── Shared footer ──────────────────────────────────────────────────────
-function MonoFooter() {
+function MonoFooter({ style } = {}) {
   return (
-    <footer id="contact" className="af-reveal" style={{ background: '#000', padding: '48px 48px 28px' }}>
+    <footer id="contact" className="af-reveal" style={{ background: '#000', padding: '48px 48px 28px', ...style }}>
       <div className="af-footer-grid" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: 32, alignItems: 'flex-start' }}>
         <div>
           <a href="/" className="af-logo-link" onClick={() => track('Footer – Logo', 'navigation')}><img src="assets/logo-white.png" alt="Ascension" style={{ height: 28, display: 'block' }} /></a>
@@ -683,7 +703,7 @@ function MobileMonoEvents() {
         </h2>
         <span style={{ ...monoStyles.mono, opacity: .55, fontSize: 9 }}>{EVENTS.length > 0 ? `${EVENTS.length} on sale` : 'Nothing on sale'}</span>
       </div>
-      {EVENTS.length === 0 && (
+      {EVENTS.length === 0 && COMING_SOON.length === 0 && (
         <div style={{ padding: '28px 0', ...monoStyles.mono, fontSize: 10, opacity: .6 }}>
           No shows announced yet — check back soon.
         </div>
@@ -733,6 +753,20 @@ function MobileMonoEvents() {
             </a>
           );
         })}
+        {COMING_SOON.map((ev) => (
+          <a key={ev.id} href={ev.url} className="af-event-row" onClick={() => track(`Mobile Events List – ${ev.cta}: ${ev.title}`, 'cta')} style={{ padding: '16px 0', display: 'grid', gridTemplateColumns: '64px 1fr auto', gap: 14, alignItems: 'center', color: 'inherit', textDecoration: 'none', WebkitTapHighlightColor: 'transparent' }}>
+            <img src={ev.poster} alt={ev.title} style={{ width: 64, height: 64, objectFit: 'cover', display: 'block' }} />
+            <div>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
+                <span style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 24, lineHeight: 1, letterSpacing: '-0.04em' }}>2027</span>
+                <span style={{ ...monoStyles.mono, opacity: .7, fontSize: 9 }}>{ev.when}</span>
+              </div>
+              <div style={{ fontFamily: 'Montserrat', fontWeight: 500, fontSize: 13, lineHeight: 1.15, letterSpacing: '-0.005em', marginTop: 4 }}>{ev.short}</div>
+              <div style={{ ...monoStyles.mono, opacity: .55, marginTop: 4, fontSize: 8 }}>{ev.venue} · Pre-registration open</div>
+            </div>
+            <span className="af-link" style={{ ...monoStyles.mono, fontSize: 10, color: '#fafafa', borderBottom: '1px solid #fafafa', paddingBottom: 2 }}>{ev.cta} →</span>
+          </a>
+        ))}
       </div>
     </section>
   );

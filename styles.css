@@ -352,7 +352,6 @@ img, video, svg { max-width: 100%; }
 }
 @media (max-width: 767px) {
   .af-isi-sec { padding-left: 22px !important; padding-right: 22px !important; padding-bottom: 72px !important; }
-  .af-isi-city { height: 200px !important; }
   .af-prereg-grid > .af-prereg-f { grid-column: 1 / -1 !important; }
   .af-isi-h2 { font-size: 38px !important; line-height: 1.02 !important; }
   .af-isi-big { font-size: 64px !important; }
@@ -362,8 +361,48 @@ img, video, svg { max-width: 100%; }
   .af-isi-collage { grid-template-rows: 150px 150px !important; }
   .af-isi-cards { grid-template-columns: 1fr !important; }
   .af-isi-cards > a { aspect-ratio: 4 / 3.4 !important; }
-  .af-gallery-grid > .af-isi-video-tile { grid-column: 1 / -1 !important; height: auto !important; aspect-ratio: 1 / 1; }
+  .af-gallery-grid > .af-isi-video-tile { grid-column: 1 / -1 !important; height: auto !important; aspect-ratio: 4 / 5; }
   .af-gallery-grid > .af-isi-wide-m { grid-column: 1 / -1 !important; height: 220px !important; }
+}
+/* /intro poster decor (ISI 2027 cover): planets hover, stars twinkle, shooting stars cross now and then */
+@keyframes af-isi-orbit-x { from { transform: translate3d(calc(var(--rx, 20px) * -1), 0, 0); } to { transform: translate3d(var(--rx, 20px), 0, 0); } }
+@keyframes af-isi-orbit-y { from { transform: translate3d(0, calc(var(--ry, 12px) * -1), 0); } to { transform: translate3d(0, var(--ry, 12px), 0); } }
+/* X on the wrapper, Y on the image, a quarter-cycle apart: an ellipse, never a spin */
+.af-isi-orbit { animation: af-isi-orbit-x 9s ease-in-out infinite alternate; will-change: transform; }
+.af-isi-planet { animation: af-isi-orbit-y 9s ease-in-out infinite alternate; will-change: transform; filter: drop-shadow(0 0 14px rgba(255, 170, 190, .14)); }
+.af-isi-planet-hero { filter: drop-shadow(0 0 16px rgba(255, 70, 45, .28)); }
+.af-isi-star { position: absolute; border-radius: 50%; }
+@keyframes af-isi-twinkle { 0%, 100% { opacity: var(--o, .6); } 50% { opacity: calc(var(--o, .6) * .2); } }
+.af-isi-tw { animation: af-isi-twinkle 4s ease-in-out infinite; }
+@keyframes af-isi-twinkle-soft { 0%, 100% { opacity: var(--o, .6); } 50% { opacity: calc(var(--o, .6) * .55); } }
+.af-isi-tw-soft { animation: af-isi-twinkle-soft 5s ease-in-out infinite; }
+.af-isi-shoot {
+  position: absolute; width: var(--len, 130px); height: 1.5px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, rgba(255, 225, 210, 0), rgba(255, 215, 200, .85) 80%, #fff);
+  transform: rotate(var(--a, 150deg)); transform-origin: 100% 50%;
+  animation: af-isi-shoot 11s linear infinite;
+}
+.af-isi-shoot::after {
+  content: ''; position: absolute; right: -1px; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 6px 2px rgba(255, 200, 185, .8);
+}
+@keyframes af-isi-shoot {
+  0%   { opacity: 0; transform: rotate(var(--a, 150deg)) translateX(0) scaleX(.3); }
+  1%   { opacity: 1; }
+  7%   { opacity: 0; transform: rotate(var(--a, 150deg)) translateX(var(--dist, 420px)) scaleX(1); }
+  100% { opacity: 0; transform: rotate(var(--a, 150deg)) translateX(var(--dist, 420px)) scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .af-isi-orbit, .af-isi-planet, .af-isi-tw, .af-isi-tw-soft { animation: none; }
+  .af-isi-shoot { display: none; }
+}
+@media (max-width: 767px) {
+  .af-isi-p-about-mars { width: 60px !important; height: 60px !important; right: 4% !important; top: 26px !important; }
+  .af-isi-p-hist-cal { width: 28px !important; height: 28px !important; left: auto !important; right: 10% !important; top: 22px !important; }
+  .af-isi-p-pics-jup { width: 44px !important; height: 44px !important; left: auto !important; right: 8% !important; top: 0 !important; }
+  .af-isi-p-cs-jup { width: 80px !important; height: 80px !important; left: -36px !important; top: 150px !important; }
+  .af-isi-p-cs-mars { width: 44px !important; height: 44px !important; right: -14px !important; top: 104px !important; }
+  .af-isi-p-cs-cal { width: 20px !important; height: 20px !important; right: 9% !important; top: 220px !important; }
 }
 /* /intro: the trailer always runs full width at its own 2.39:1 shape */
 .af-gallery-grid > .af-isi-trailer-tile { grid-column: 1 / -1 !important; height: auto !important; aspect-ratio: 1600 / 670; }

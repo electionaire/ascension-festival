@@ -1,6 +1,6 @@
 // pages.jsx — Tickets / Gallery / Events / Contact pages
 
-const { MonoNav, MonoFooter, BWPhoto, monoStyles, EVENTS } = window;
+const { MonoNav, MonoFooter, BWPhoto, monoStyles, EVENTS, COMING_SOON } = window;
 
 const pageRoot = {
   width: '100%', minHeight: '100vh',
@@ -766,6 +766,37 @@ function EventCard({ ev, i }) {
   );
 }
 
+// Announced, not on sale yet: same layout, pre-register instead of tickets
+function ComingSoonCard({ ev }) {
+  return (
+    <article className="af-reveal af-event-article" style={{ display: 'grid', gridTemplateColumns: '420px 1fr', gap: 48, padding: '60px 0', }}>
+      <a href={ev.url} className="af-photo-item" onClick={() => track(`Events Page – ${ev.cta} (poster): ${ev.title}`, 'cta')} style={{ display: 'block' }}>
+        <img src={ev.poster} alt={ev.title} style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', display: 'block' }} />
+      </a>
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 16, rowGap: 8, marginTop: 12 }}>
+              <div style={{ fontFamily: 'Montserrat', fontWeight: 200, fontSize: 'clamp(64px, 18vw, 96px)', lineHeight: 1, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>2027</div>
+              <div>
+                <div style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 24, letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}>{ev.when}</div>
+                <div style={{ ...monoStyles.mono, opacity: .55, fontSize: 10, marginTop: 4 }}>{ev.tag} · {ev.venue}</div>
+              </div>
+            </div>
+            <h3 style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 32, lineHeight: 1.1, letterSpacing: '-0.015em', margin: '20px 0 0', maxWidth: 540 }}>{ev.title}</h3>
+            <p style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 15, lineHeight: 1.6, opacity: .7, margin: '16px 0 0', maxWidth: 480 }}>
+              Dates, venues and lineup are on the way. Pre-register and you'll be the first to hear when tickets go on sale.
+            </p>
+          </div>
+          <a href={ev.url} className="af-cta-light" onClick={() => track(`Events Page – ${ev.cta}: ${ev.title}`, 'cta')} style={{ background: '#fafafa', color: '#000', padding: '14px 22px', textDecoration: 'none', ...monoStyles.mono, fontSize: 11, whiteSpace: 'nowrap' }}>
+            {ev.cta} →
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 // Past events are the gallery albums, newest first
 function PastEventCard({ album }) {
   const count = ALBUM_LAYOUTS[album.id].length;
@@ -794,16 +825,16 @@ function EventsPage() {
         photoPosition="center 35%" />
 
       <section style={{ padding: '40px 48px 80px' }}>
-        {EVENTS.length > 0
-          ? EVENTS.map((ev, i) => <EventCard key={ev.id} ev={ev} i={i} />)
-          : (
+        {EVENTS.map((ev, i) => <EventCard key={ev.id} ev={ev} i={i} />)}
+        {COMING_SOON.map((ev) => <ComingSoonCard key={ev.id} ev={ev} />)}
+        {EVENTS.length === 0 && COMING_SOON.length === 0 && (
             <div className="af-reveal" style={{ padding: '120px 0', textAlign: 'center', }}>
               <div style={{ ...monoStyles.mono, opacity: .55, fontSize: 10, marginBottom: 16 }}>No shows on sale</div>
               <h2 style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 40, letterSpacing: '-0.02em', margin: 0 }}>
                 <span style={{ fontStyle: 'italic' }}>Nothing</span> announced yet — check back soon.
               </h2>
             </div>
-          )}
+        )}
       </section>
 
       <section className="af-reveal" style={{ padding: '0 48px 100px' }}>
@@ -850,7 +881,7 @@ function ContactPage() {
 // Photos: drop a square-ish portrait in assets/team/ and set `photo` to its path.
 // `easterEgg`: a second photo that shows on hover (tap on phones).
 const TEAM = [
-  { name: 'Egor Electionaire',  role: 'CEO · Executive Producer · Artists & Repertoire', photo: 'assets/team/egor-electionaire.jpg' },
+  { name: 'Egor Electionaire',  role: 'CEO · Executive Producer · Creative Director · Artists & Repertoire', photo: 'assets/team/egor-electionaire.jpg' },
   { name: 'Javi Cabrera',       role: 'Director of Photography · Logistics Manager', photo: 'assets/team/javi-cabrera.jpg' },
   { name: 'Adam Nouicer',       role: 'Multicam Operator', photo: 'assets/team/adam-nouicer.jpg' },
   { name: 'Aleksi Griffin',     role: 'Video Engineer', photo: 'assets/team/aleksi-griffin.jpg' },
