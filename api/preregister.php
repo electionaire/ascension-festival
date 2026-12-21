@@ -5,9 +5,12 @@
 // them, and appends one row to a CSV OUTSIDE the web root:
 //   live:  /home/ascemrde/ascension-data/isi-2027-preregistrations.csv
 //   local: <system temp>/ascension-site-data/isi-2027-preregistrations.csv (php -S)
-// Download it from cPanel → File Manager. The file is never served and never in git.
+// The file is never served and never in git. On the server it is only a waiting room: every minute the platform's
+// cron (platform.ascensionfestival.nl, Sales → Pre-registrations) moves the rows into its database and empties the
+// file back to its header row, under the same flock() as below. See them there, not in File Manager.
+// Changing the columns? Change Preregistrations::importFile/insert in the platform too.
 //
-// One row per email address: registering again with the same email changes nothing.
+// One row per email address: registering again with the same email changes nothing (the platform keeps the first).
 // No IP address is stored; it is only used, hashed, for the rate limit.
 
 declare(strict_types=1);
