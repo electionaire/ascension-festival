@@ -881,7 +881,7 @@ function ContactPage() {
 // Photos: drop a square-ish portrait in assets/team/ and set `photo` to its path.
 // `easterEgg`: a second photo that shows on hover (tap on phones).
 const TEAM = [
-  { name: 'Egor Electionaire',  role: 'CEO · Executive Producer · Creative Director · Artists & Repertoire', photo: 'assets/team/egor-electionaire.jpg' },
+  { name: 'Egor Electionaire',  role: 'Executive Producer · Creative Director · Artists & Repertoire', photo: 'assets/team/egor-electionaire.jpg' },
   { name: 'Javi Cabrera',       role: 'Director of Photography · Logistics Manager', photo: 'assets/team/javi-cabrera.jpg' },
   { name: 'Adam Nouicer',       role: 'Multicam Operator', photo: 'assets/team/adam-nouicer.jpg' },
   { name: 'Aleksi Griffin',     role: 'Video Engineer', photo: 'assets/team/aleksi-griffin.jpg' },
