@@ -19,7 +19,7 @@
 <link rel="preload" as="image" href="media/hero-poster.webp?v=4" type="image/webp" fetchpriority="high" />
 <link rel="preload" as="image" href="media/logo-disco.webp" type="image/webp" />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/go.css?v=2026121407" />
+<link rel="stylesheet" href="css/go.css?v=2026122201" />
 
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
@@ -70,6 +70,7 @@
         <div class="offer-main">
           <div class="offer-what">
             <span class="round mono" data-offer="round"></span>
+            <s class="was" data-offer="was" hidden></s>
             <span class="price" data-offer="price"></span>
           </div>
           <div class="qty" id="qtyBox" role="group" aria-label="Number of tickets" hidden>
@@ -78,6 +79,13 @@
             <button type="button" class="qty-btn" data-qty="1" aria-label="One ticket more">+</button>
           </div>
         </div>
+        <!-- Second to the single ticket: the group deal. Tap picks 4 (the group's minimum); from 4 tickets on the order
+             is the group ticket by itself. Filled in by go.js only when pretix has a group ticket on sale. -->
+        <button type="button" class="group-row" id="groupRow" aria-pressed="false" hidden>
+          <span class="g-tag mono" data-group="tag"></span>
+          <span class="g-msg" data-group="msg"></span>
+          <span class="g-act mono" data-group="act" aria-hidden="true"></span>
+        </button>
         <p class="offer-note" data-offer="note"></p>
         <div class="meter" id="meter" hidden><span class="meter-bar"><i id="meterFill"></i></span><span class="meter-txt mono" id="meterTxt"></span></div>
       </div>
@@ -144,6 +152,17 @@
     <ol class="rounds" id="rounds"></ol>
   </section>
 
+  <!-- ── 4b. Group deal (only when pretix has a group ticket on sale) ── -->
+  <section class="group" id="ladderGroup" data-section="group" hidden>
+    <p class="kicker mono">Coming with friends?</p>
+    <h2 class="h2"><span data-group="min">4</span> or more? <em><span data-group="price"></span> each.</em></h2>
+    <p class="group-text">Buy <span data-group="min">4</span> or more tickets in one order and everyone pays the group price: <b><span data-group="save"></span> off</b> a single ticket. One person orders, every ticket arrives by email.</p>
+    <a class="cta" href="https://tickets.ascensionfestival.nl/valentines/" data-cta="group" data-group-cta>
+      <span><span class="t" data-group="cta">Get group tickets</span><span class="s">Group ticket · 18+ · ID required</span></span>
+      <span class="cta-end"><span class="total" data-group="total"></span><span class="arrow" aria-hidden="true">→</span></span>
+    </a>
+  </section>
+
   <!-- ── 5. Questions that stop people from buying ── -->
   <section class="faq" data-section="faq">
     <p class="kicker mono">Good to know</p>
@@ -162,6 +181,10 @@
     <details data-faq="price">
       <summary>Will tickets get more expensive?</summary>
       <p>Yes. Tickets are sold in rounds, and each round costs more than the one before. So the sooner you buy, the less you pay.</p>
+    </details>
+    <details data-faq="group" hidden>
+      <summary>Is there a group discount?</summary>
+      <p>Yes. Pick 4 or more tickets in one order and the group price is applied by itself, well below a single ticket. One person orders and pays, and the tickets arrive by email.</p>
     </details>
     <details data-faq="miguelito">
       <summary>Who is Miguelito?</summary>
@@ -264,6 +287,6 @@
   </div>
 </dialog>
 
-<script type="module" src="js/go.js?v=2026121407"></script>
+<script type="module" src="js/go.js?v=2026122201"></script>
 </body>
 </html>

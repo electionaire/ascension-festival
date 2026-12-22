@@ -62,8 +62,21 @@ Match the headline to the ad, so the page continues what the viewer just saw:
 | *(none)* or `miguelito` | The smallest DJ in Europe. *Live in Eindhoven.* |
 | `valentines` / `date` | Bring your Valentine. *Or find one.* |
 | `price` / `presale` | €8.99. *The cheapest we'll ever be.* While the first round is on sale; after that, "{Round}: {price}. *Before it goes up again.*" |
+| `group` / `friends` | Bring the crew. *€16 each.* (the group ticket's price), with 4 picked. Without a group ticket on sale, the default headline. |
 
 Add or edit them in `VARIANTS` in `js/go.js`. Only these fixed texts can appear: nothing from the URL is put on the page.
+
+## Group tickets
+
+A pretix product with a minimum of 2 or more per order, or "group" in its name, is a group ticket. It is never the main offer. The single ticket on sale stays the headline price and the ticket button. The group deal comes second:
+
+- **In the offer box**, under the price: "Group 4+ · €16 each · save 20% · Add friends +". Tapping it picks 4. At 3 tickets it says "Add 1 more: €16 each for all 4".
+- **From 4 tickets on**, the order is the group ticket by itself. The box shows the old price struck through, "Group price · You save €16", and the button total drops. Going back under 4 returns to the single ticket.
+- **Under the ticket rounds**, a "Coming with friends?" block with its own button for 4 group tickets, plus a FAQ entry. Both only show while a group ticket is on sale and costs less than the single ticket.
+- `/api/stock` leaves group tickets out of the rounds, so "Every round costs more" stays true.
+- Events: `group_price` (switched to the group price, `via` stepper or offer), and `group: true/false` on `quantity` and `ticket_tap`. Meta's events carry the group price as `item_price`.
+
+The percentage and prices come from pretix (the single ticket on sale now against the group ticket), so they follow the rounds by themselves: €16 against Regular at €28 shows "save 42%".
 
 ## Checkout on the page
 

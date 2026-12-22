@@ -37,7 +37,15 @@ const VARIANTS = {
     sub: 'Ascension: Valentines ft. Miguelito. Fri 19 Feb, Vibes Eindhoven. Every ticket round costs more.',
   },
 };
+// Ads for groups of friends: {gprice} is the group ticket's price per person, {save} how much less than a single
+// ticket. Starts with the group's minimum picked. Without a group ticket on sale, the default copy shows.
+VARIANTS.group = {
+  hook: 'Bring the crew. <em>{gprice} each.</em>',
+  sub: 'Group tickets for Ascension: Valentines ft. Miguelito: 4 or more in one order, {save} off. Fri 19 Feb, Vibes Eindhoven.',
+  group: true,
+};
 VARIANTS.presale = VARIANTS.price;
+VARIANTS.friends = VARIANTS.group;
 VARIANTS.date = VARIANTS.valentines;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -57,32 +65,44 @@ $('#yr').textContent = new Date().getFullYear();
 
 // ── State: the ticket on sale + how many the visitor wants ──────────────
 // loaded: pretix has answered. unknown: it couldn't be reached, so no price is shown.
-let offer = { id: null, round: '', price: null, currency: 'EUR', first: false, max: 10, left: null, percent: null, next: null, soldOut: false, between: false, opensAt: null, loaded: false, unknown: false };
+// group: the group ticket on sale ({ id, name, price, min, max, left }) or null. The single ticket stays the
+// main offer; picking group.min or more tickets switches the order to the group ticket by itself.
+let offer = { id: null, round: '', price: null, currency: 'EUR', first: false, max: 10, left: null, percent: null, next: null, soldOut: false, between: false, opensAt: null, loaded: false, unknown: false, group: null };
 let qty = 1;
+let qtyTouched = false;
 
 const money = (n, cur = 'EUR') => new Intl.NumberFormat('en-NL', { style: 'currency', currency: cur, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
-const fill = (s) => s.replace('{price}', money(offer.price, offer.currency)).replace('{round}', offer.round);
+const savePct = () => (offer.group && offer.price ? Math.floor((1 - offer.group.price / offer.price) * 100 + 1e-9) : 0); // 1e-9: 16/20 is 19.99999…
+const fill = (s) => s.replace('{price}', money(offer.price, offer.currency)).replace('{round}', offer.round)
+  .replace('{gprice}', offer.group ? money(offer.group.price, offer.currency) : '').replace('{save}', `${savePct()}%`);
 // pretix product names are often ALL CAPS ("PRESALE 1"): show them as "Presale 1"
 const nice = (n) => (n && n === n.toUpperCase() ? n.toLowerCase().replace(/(^|\s)\p{L}/gu, c => c.toUpperCase()) : n);
-const total = () => Math.round((offer.price || 0) * qty * 100) / 100;
 const buyable = () => !offer.soldOut && !offer.between && offer.price != null;
+// The group ticket is worth showing when it's on sale and cheaper than the single ticket on sale now
+const groupDeal = () => !!(offer.group && buyable() && offer.id && offer.group.price < offer.price);
+const groupOn = () => groupDeal() && qty >= offer.group.min;
+const unit = () => (groupOn() ? offer.group.price : offer.price);
+const itemNow = () => (groupOn() ? offer.group.id : offer.id);
+const roundNow = () => (groupOn() ? offer.group.name : offer.round);
+const total = () => Math.round((unit() || 0) * qty * 100) / 100;
+const maxQty = () => (groupDeal() ? Math.max(offer.max, offer.group.max) : offer.max);
 const num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 100) / 100 : null; };
 // Meta's product fields, the same in every event and in the pretix webhook's Purchase:
 // one product per event (the pretix event short name), quantity = tickets.
 const product = (n, unitPrice) => ({
   content_ids: [EVENT.slug], content_type: 'product', content_name: EVENT.name,
-  contents: [{ id: EVENT.slug, quantity: n, item_price: unitPrice ?? offer.price ?? 0 }],
-  currency: offer.currency, ticket_round: offer.round,
+  contents: [{ id: EVENT.slug, quantity: n, item_price: unitPrice ?? unit() ?? 0 }],
+  currency: offer.currency, ticket_round: roundNow(),
 });
 
 function renderCopy() {
   const v = VARIANTS[variantKey];
-  const usesPrice = /\{price\}|\{round\}/.test(v.hook + (v.hookLater || ''));
+  const usesPrice = /\{price\}|\{round\}|\{gprice\}/.test(v.hook + (v.hookLater || ''));
   // A price headline waits for the live price; with no price to show, the default headline is used
   const hookEl = $('[data-copy="hook"]');
   if (usesPrice && !offer.loaded) { hookEl.style.visibility = 'hidden'; return; }
   hookEl.style.visibility = '';
-  const live = usesPrice && !buyable() ? VARIANTS.default : v;
+  const live = usesPrice && (!buyable() || (v.group && !groupDeal())) ? VARIANTS.default : v;
   const hook = live.hookLater && !offer.first ? live.hookLater : live.hook;
   hookEl.innerHTML = fill(hook);
   $('[data-copy="sub"]').textContent = fill(live.sub);
@@ -95,26 +115,29 @@ function renderOffer() {
   box.setAttribute('aria-busy', String(!offer.loaded));
   // pretix unreachable: no price to show, so no offer box; the button still opens the shop
   box.hidden = offer.unknown;
-  $$('[data-offer="round"]').forEach(el => { el.textContent = !offer.loaded ? '' : offer.soldOut ? 'Sold out' : offer.between ? `Next: ${offer.round}` : offer.round; });
-  $$('[data-offer="price"]').forEach(el => { el.textContent = offer.price != null && !offer.soldOut ? money(offer.price, offer.currency) : ''; });
+  const grp = groupOn();
+  $$('[data-offer="round"]').forEach(el => { el.textContent = !offer.loaded ? '' : offer.soldOut ? 'Sold out' : offer.between ? `Next: ${offer.round}` : roundNow(); });
+  $$('[data-offer="price"]').forEach(el => { el.textContent = offer.price != null && !offer.soldOut ? money(unit(), offer.currency) : ''; });
+  $$('[data-offer="was"]').forEach(el => { el.textContent = grp ? money(offer.price, offer.currency) : ''; el.hidden = !grp; });
 
   // Quantity stepper: only when a ticket can be put in the cart right here (kept in place while
   // loading, so the box doesn't change size when the price arrives)
   $('#qtyBox').hidden = offer.loaded ? (!ok || !offer.id) : false;
   $('#qty').textContent = qty;
   $('[data-qty="-1"]').disabled = qty <= 1;
-  $('[data-qty="1"]').disabled = qty >= offer.max;
+  $('[data-qty="1"]').disabled = qty >= maxQty();
+  renderGroup();
 
   const label = offer.soldOut ? 'Join the waiting list' : offer.between ? 'See ticket info' : qty > 1 ? `Get ${qty} tickets` : 'Get tickets';
   $$('[data-cta-label]').forEach(el => { el.textContent = label; });
   $$('[data-total]').forEach(el => { el.textContent = ok ? money(total(), offer.currency) : ''; el.hidden = !ok; });
   $$('[data-offer="line"]').forEach(el => {
-    el.textContent = ok ? `${offer.round} · ${money(offer.price, offer.currency)} each` : 'Fri 19 Feb · Vibes Eindhoven';
+    el.textContent = ok ? `${roundNow()} · ${money(unit(), offer.currency)} each` : 'Fri 19 Feb · Vibes Eindhoven';
   });
 
   const note = $('[data-offer="note"]');
   const when = (d) => d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
-  if (!offer.loaded || offer.unknown) note.textContent = '';
+  if (!offer.loaded || offer.unknown || grp) note.textContent = ''; // the group line says it all
   else if (offer.between) note.textContent = offer.opensAt ? `The last round sold out. ${offer.round} goes on sale ${when(offer.opensAt)}.` : `The last round sold out. ${offer.round} is next.`;
   else if (offer.soldOut) note.textContent = 'All tickets are gone. Join the waiting list and you\'re first in line if any come back.';
   else if (offer.first) note.textContent = 'The cheapest we\'ll ever be. Prices go up every round.';
@@ -123,12 +146,41 @@ function renderOffer() {
 
   // Scarcity: only when it's worth showing (go-config.php → stock, or pretix's own "tickets left")
   const meter = $('#meter');
-  if (ok && (offer.left != null || offer.percent != null)) {
+  if (grp && offer.group.left != null) {
+    meter.hidden = false;
+    $('#meterFill').style.width = '80%';
+    $('#meterTxt').textContent = `Only ${offer.group.left} group tickets left`;
+  } else if (ok && !grp && (offer.left != null || offer.percent != null)) {
     meter.hidden = false;
     $('#meterFill').style.width = `${Math.max(6, offer.percent ?? 80)}%`;
     $('#meterTxt').textContent = offer.left != null ? `Only ${offer.left} left at this price` : `${offer.percent}% of ${offer.round} gone`;
   } else meter.hidden = true;
   renderCopy();
+}
+
+// The group deal, second to the single ticket: one line under the price in the offer box (tap: pick the group's
+// minimum), "Group price · you save €X" once it applies, and a block under the ticket rounds with its own button.
+function renderGroup() {
+  const row = $('#groupRow'), block = $('#ladderGroup'), faq = $('[data-faq="group"]');
+  const deal = offer.loaded && groupDeal();
+  row.hidden = !deal;
+  block.hidden = !deal;
+  if (faq) faq.hidden = !(offer.loaded && offer.group);
+  if (!deal) return;
+  const g = offer.group, each = money(g.price, offer.currency);
+  const on = groupOn();
+  row.classList.toggle('on', on);
+  row.setAttribute('aria-pressed', String(on));
+  $('[data-group="tag"]').textContent = on ? 'Group price' : `Group ${g.min}+`;
+  $('[data-group="msg"]').textContent = on
+    ? `You save ${money(Math.round((offer.price - g.price) * qty * 100) / 100, offer.currency)}`
+    : qty === g.min - 1 ? `Add 1 more: ${each} each for all ${g.min}` : `${each} each · save ${savePct()}%`;
+  $('[data-group="act"]').textContent = on ? '✓' : qty === g.min - 1 ? '+1' : 'Add friends +';
+  $('[data-group="price"]').textContent = each;
+  $('[data-group="save"]').textContent = `${savePct()}%`;
+  $('[data-group="min"]').textContent = g.min;
+  $('[data-group="cta"]').textContent = `Get ${Math.max(qty, g.min)} group tickets`;
+  $('[data-group="total"]').textContent = money(Math.round(g.price * Math.max(qty, g.min) * 100) / 100, offer.currency);
 }
 
 function renderLadder(rounds) {
@@ -156,10 +208,20 @@ async function loadProducts() {
   const res = await fetch(`${EVENT.ticketsUrl}widget/product_list?lang=en`, { headers: { Accept: 'application/json' }, signal: timeout(8000) });
   if (!res.ok) throw new Error(`product_list ${res.status}`);
   const d = await res.json();
-  const items = (d.items_by_category || []).flatMap(c => c.items || [])
+  const all = (d.items_by_category || []).flatMap(c => c.items || [])
     .filter(i => !i.has_variations && !i.free_price && i.price && Number.isFinite(parseFloat(i.price.gross)));
   const gross = (i) => parseFloat(i.price.gross);
-  const onSale = items.filter(i => i.avail && i.avail[0] === 100 && !i.current_unavailability_reason);
+  const live = (i) => i.avail && i.avail[0] === 100 && !i.current_unavailability_reason;
+  // Group tickets (a minimum of 2 or more per order, or "group" in the name) are never the main offer
+  const isGroup = (i) => (i.order_min || 0) >= 2 || /group/i.test(i.name || '');
+  const items = all.filter(i => !isGroup(i));
+  const g = all.filter(i => isGroup(i) && live(i)).sort((a, b) => gross(a) - gross(b))[0];
+  offer.group = g ? {
+    id: g.id, name: nice(g.name), price: gross(g),
+    min: Math.max(2, g.order_min || 4), max: Math.max(2, Math.min(g.order_max || 10, 10)),
+    left: g.avail[1] != null && g.avail[1] < 100 ? g.avail[1] : null,
+  } : null;
+  const onSale = items.filter(live);
   onSale.sort((a, b) => gross(a) - gross(b)); // the page sells the cheapest
   const it = onSale[0];
   if (it) {
@@ -185,7 +247,9 @@ async function loadProducts() {
     if (nextUp) Object.assign(offer, { between: true, soldOut: false, round: nice(nextUp.name), price: gross(nextUp), currency: d.currency || 'EUR' });
     else offer.soldOut = true;
   }
-  qty = Math.min(qty, offer.max);
+  // A group ad starts at the group's minimum, unless the visitor already picked a number
+  if (VARIANTS[variantKey].group && !qtyTouched && groupDeal()) qty = offer.group.min;
+  qty = Math.min(qty, maxQty());
 }
 // 2. Our server (/api/stock, needs a pretix token in go-config.php): round ladder,
 //    between-rounds dates and scarcity. Optional: the page works without it.
@@ -226,9 +290,21 @@ Promise.allSettled([products, loadStock()]).then((r) => {
 $('#qtyBox').addEventListener('click', (e) => {
   const b = e.target.closest('[data-qty]');
   if (!b) return;
-  qty = Math.max(1, Math.min(offer.max, qty + Number(b.dataset.qty)));
+  const was = groupOn();
+  qtyTouched = true;
+  qty = Math.max(1, Math.min(maxQty(), qty + Number(b.dataset.qty)));
   renderOffer();
-  AT.track('quantity', { quantity: qty });
+  AT.track('quantity', { quantity: qty, group: groupOn() });
+  if (!was && groupOn()) AT.track('group_price', { quantity: qty, via: 'stepper' });
+});
+
+// The group line in the offer box: picks the group's minimum (or one more, when one short)
+$('#groupRow').addEventListener('click', () => {
+  if (!groupDeal() || groupOn()) return;
+  qtyTouched = true;
+  qty = Math.max(qty, offer.group.min);
+  renderOffer();
+  AT.track('group_price', { quantity: qty, via: 'offer' });
 });
 
 // ── Embedded checkout ────────────────────────────────────────────────────
@@ -293,7 +369,7 @@ const checkout = (() => {
   }
 
   async function start(source) {
-    const itemId = offer.id;
+    const itemId = itemNow();
     session = { started: Date.now(), steps: 0, last: '', done: false, source };
     dlg.showModal();
     document.documentElement.classList.add('co-open');
@@ -410,9 +486,11 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-cta]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return; // new-tab clicks keep the plain link
   e.preventDefault();
+  // A group button: at least the group's minimum
+  if ('groupCta' in a.dataset && groupDeal() && qty < offer.group.min) { qty = offer.group.min; qtyTouched = true; renderOffer(); }
   AT.track('ticket_tap', {
     cta: a.dataset.cta, value: offer.price != null ? total() : undefined, currency: offer.currency, quantity: qty,
-    ticket_round: offer.round, seconds_on_page: Math.round((performance.now() - startedAt) / 1000),
+    ticket_round: roundNow(), group: groupOn(), seconds_on_page: Math.round((performance.now() - startedAt) / 1000),
   });
   // Without a choice yet (the bar on arrival was ignored), the cookie choice is asked here. Both answers go on to
   // the checkout: Accept is never needed to buy.

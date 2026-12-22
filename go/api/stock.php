@@ -44,12 +44,17 @@ function build(): array
     $base = '/organizers/' . rawurlencode((string) config('pretix.organizer')) . '/events/' . rawurlencode((string) config('pretix.event'));
     $now = time();
 
-    // Admission products a normal visitor can buy (no add-ons, hidden or voucher-only products)
+    // Admission products a normal visitor can buy (no add-ons, hidden or voucher-only products, group tickets)
     $items = [];
     foreach (pretix_all($base . '/items/') as $it) {
         if (empty($it['active']) || (isset($it['admission']) && !$it['admission'])
             || !empty($it['require_voucher']) || !empty($it['hide_without_voucher'])
             || (isset($it['sales_channels']) && is_array($it['sales_channels']) && !in_array('web', $it['sales_channels'], true))) {
+            continue;
+        }
+        // Group tickets (a minimum of 2 or more per order, or "group" in the name) are not a round: the page shows
+        // them as their own deal, from pretix's public product list
+        if ((int) ($it['min_per_order'] ?? 0) >= 2 || stripos(pretix_text($it['name'] ?? ''), 'group') !== false) {
             continue;
         }
         $items[(int) $it['id']] = [

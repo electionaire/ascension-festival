@@ -108,6 +108,21 @@ main { position: relative; z-index: 2; }
 .offer.is-loading .round { width: 72px; height: 10px; }
 .offer.is-loading .price { width: 64px; height: 24px; vertical-align: middle; }
 @keyframes shimmer { to { background-position: -200% 0; } }
+/* The group deal: one line under the price, second to the single ticket */
+.was { color: var(--ink-3); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; text-decoration-color: rgba(250, 250, 250, .5); }
+.was[hidden] { display: none; }
+.group-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 9px; padding: 8px 0 0;
+  border-top: 1px dashed rgba(255, 140, 200, .4); text-align: left; touch-action: manipulation;
+}
+.group-row[hidden] { display: none; }
+.g-tag { flex: none; padding: 3px 6px; font-size: 9px; color: #000; background: var(--pink-2); }
+.g-msg { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 500; color: var(--ink); }
+.g-act { flex: none; font-size: 9.5px; color: var(--pink-2); }
+.group-row:hover .g-act { color: var(--ink); }
+.group-row.on { cursor: default; }
+.group-row.on .g-tag { background: var(--ink); }
+.group-row.on .g-act { font-size: 14px; color: var(--ink); }
 .meter { display: grid; gap: 6px; margin-top: 10px; }
 .meter-bar { display: block; height: 3px; background: rgba(250, 250, 250, .16); overflow: hidden; }
 .meter-bar i { display: block; height: 100%; background: var(--pink); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
@@ -206,6 +221,14 @@ main { position: relative; z-index: 2; }
 .r-on_sale .r-state { color: var(--pink-2); }
 .r-sold_out .r-name, .r-sold_out .r-price, .r-ended .r-name, .r-ended .r-price { color: var(--ink-3); text-decoration: line-through; text-decoration-color: rgba(250, 250, 250, .35); }
 .r-upcoming { color: var(--ink-2); }
+
+/* ── 4b. Group deal ─────────────────────────────────────────────────────── */
+.group { max-width: var(--w); margin: 0 auto; padding: 48px 20px 0; }
+.group .h2 { text-align: center; }
+.group-text { margin: 14px auto 0; max-width: 380px; text-align: center; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.group-text b { color: var(--ink); font-weight: 600; }
+.group .cta { margin-top: 22px; }
+.faq details[hidden] { display: none; }
 
 /* ── 5. FAQ ─────────────────────────────────────────────────────────────── */
 .faq { padding-top: 64px; }
