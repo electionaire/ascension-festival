@@ -338,6 +338,7 @@ function MonoFooter({ style } = {}) {
         <span style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
           <span>© 2026 Starjungle Entertainment</span>
           <a href="/legal" className="af-footer-link" onClick={() => track('Footer – Legal & Privacy', 'navigation')} style={{ color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(250,250,250,.4)' }}>Legal & privacy</a>
+          <button type="button" data-cookie-settings className="af-footer-link af-cookie-settings" style={{ borderBottom: '1px solid rgba(250,250,250,.4)' }}>Cookie settings</button>
         </span>
         <span>Made in Eindhoven</span>
       </div>
@@ -809,6 +810,7 @@ function MobileMonoFooter() {
         <div style={{ display: 'flex', gap: 16, marginTop: 24, flexWrap: 'wrap', ...monoStyles.mono, fontSize: 10 }}>
           <a href="https://instagram.com/ascensionfestival.nl" className="af-footer-link" target="_blank" rel="noopener" onClick={() => track('Mobile Footer – Instagram', 'social')} style={{ color: '#fafafa', textDecoration: 'none' }}>Instagram</a>
           <a href="/legal" className="af-footer-link" onClick={() => track('Mobile Footer – Legal & Privacy', 'navigation')} style={{ color: '#fafafa', textDecoration: 'none' }}>Legal & privacy</a>
+          <button type="button" data-cookie-settings className="af-footer-link af-cookie-settings" style={{ color: '#fafafa' }}>Cookie settings</button>
         </div>
         <div style={{ marginTop: 28, ...monoStyles.mono, opacity: .5, fontSize: 8, display: 'flex', justifyContent: 'space-between' }}>
           <span>© 2026 Starjungle Entertainment</span>

@@ -440,3 +440,32 @@ html.af-co-open, html.af-co-open body { overflow: hidden; }
 @media (min-width: 760px) {
   .af-co { width: min(620px, 94vw); height: min(860px, 92vh); margin: auto; border-radius: 4px; overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, .6); }
 }
+
+/* ── Cookie choice (consent.js): a small bar that does not block the page ──── */
+/* Below the lightbox (200) and the menu (9998). Both buttons look the same on purpose. */
+.af-cbar {
+  position: fixed; z-index: 150; left: 0; right: 0; bottom: 0; box-sizing: border-box;
+  display: flex; align-items: center; gap: 14px;
+  max-width: 600px; margin: 0 auto; padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: rgba(12, 12, 12, .96); color: #fafafa; border-top: 1px solid rgba(250, 250, 250, .28);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.af-cbar[hidden] { display: none; }
+.af-cbar p { flex: 1; margin: 0; font-size: 12px; line-height: 1.45; color: rgba(250, 250, 250, .82); }
+.af-cbar a { color: #fafafa; text-decoration: none; border-bottom: 1px solid rgba(250, 250, 250, .4); }
+.af-cbar-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.af-cbar button {
+  min-height: 44px; min-width: 104px; padding: 0 12px; border: 0; border-radius: 2px; background: #fafafa; color: #000; cursor: pointer;
+  font-weight: 700; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; text-align: center; white-space: nowrap; touch-action: manipulation;
+}
+.af-cbar button:hover { background: #e6e6e6; }
+.af-cbar button:focus-visible, .af-cbar a:focus-visible, .af-cookie-settings:focus-visible { outline: 2px solid #fafafa; outline-offset: 2px; }
+html.af-cbar-on body { padding-bottom: var(--af-cbar-h, 0px); }
+@media (min-width: 768px) {
+  .af-cbar { bottom: 16px; border: 1px solid rgba(250, 250, 250, .28); border-radius: 6px; padding: 12px 14px; }
+}
+@media (max-width: 479px) {
+  .af-cbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .af-cbar-btns button { flex: 1; }
+}
+.af-cookie-settings { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }

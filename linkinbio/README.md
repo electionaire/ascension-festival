@@ -10,6 +10,7 @@ It's plain HTML, CSS and JS with no build step. The 3D rose uses three.js from j
 | `rose.php` | Sends the rose email and saves it to `roses.csv`. Config is at the top: `FROM_EMAIL`, `DATA_DIR`, limits, `TICKETS_URL`. |
 | `js/rose3d.js` | Procedural 3D rose (no model files). |
 | `js/ga.js` | GA4 (`G-8E1937HWYZ`, the same property as the main site) and `?s=` source shortcuts. |
+| `js/consent.js` | Cookie bar; Google Analytics loads only after Accept. An exact copy of the main site's `consent.js`: change both. |
 | `media/` | Hero loop (re-encoded from `assets/hero-valentines.mp4`), logos, gallery thumbs, story poster, rose image. |
 
 ## Digital rose: currently OFF

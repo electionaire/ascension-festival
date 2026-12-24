@@ -99,6 +99,10 @@
     new URLSearchParams(location.search).forEach(function (v, k) {
       if (/^utm_/.test(k) || k === 'gclid' || k === '_gl') out.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
     });
+    // The cookie choice made here goes along, so pretix doesn't ask again (no choice yet: pretix asks).
+    // Unlike on go, this page has no Meta pixel of its own, so pretix's may run after Accept.
+    var choice = window.afConsent ? window.afConsent.get() : '';
+    if (choice) out.push('consent=' + encodeURIComponent(choice === 'granted' ? 'google_analytics,google_ads,facebook' : 'none'));
     return out.join('&');
   }
 
@@ -139,6 +143,7 @@
       var code = String(p.transaction_id || '').trim().toUpperCase();
       if (!/^[A-Z0-9]{3,16}$/.test(code)) return;
       session.done = true;
+      if (!window.afConsent || window.afConsent.get() !== 'granted') return; // nothing to report, so nothing to remember
       var key = 'asc_purchase_' + session.event + '_' + code; // once per order, even if the confirmation shows again
       try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (x) { /* private mode */ }
     }

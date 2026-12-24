@@ -9,7 +9,6 @@
 // On localhost nothing is sent: events are printed to the console as [ga] …
 // Add ?ga_debug=1 on the live site to see events in GA4 → Admin → DebugView.
 (function () {
-  var GA_ID = 'G-8E1937HWYZ';
   var CAMPAIGN = 'valentines-2027';
   var SOURCES = {
     bio:      ['instagram', 'social', 'bio'],
@@ -40,23 +39,14 @@
   }
   url.searchParams.delete('r'); // rose card payload: personal note, never sent to GA
 
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { dataLayer.push(arguments); };
-
-  if (!isLocal) {
-    var tag = document.createElement('script');
-    tag.async = true;
-    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
-    document.head.appendChild(tag);
-    var cfg = {
-      page_location: url.toString(),
-      page_title: document.title,
-      content_group: 'linkinbio',
-    };
-    if (params.has('ga_debug')) cfg.debug_mode = true;
-    gtag('js', new Date());
-    gtag('config', GA_ID, cfg);
-  }
+  // consent.js (loaded after this file) starts Google Analytics with these settings once the visitor accepts
+  // cookies, and defines gtag(), which does nothing until then.
+  window.afGaConfig = {
+    page_location: url.toString(),
+    page_title: document.title,
+    content_group: 'linkinbio',
+  };
+  if (params.has('ga_debug')) window.afGaConfig.debug_mode = true;
 
   // track('event_name', { … })  — all events carry page_type so they're easy to filter
   window.track = function (name, p) {
