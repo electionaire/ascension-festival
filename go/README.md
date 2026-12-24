@@ -168,9 +168,8 @@ When pretix confirms an order inside the checkout window, the page posts `{order
 ## Consent
 
 Under the Dutch Telecommunicatiewet / GDPR, marketing cookies need consent first. Until the visitor taps **Accept**:
-- nothing is sent to Meta and no marketing cookies are set;
-- GA4 runs in Consent Mode v2 (cookieless pings);
-- events are held in memory, and if the visitor accepts, they're sent with their original time.
+- nothing is sent to Meta or Google, Google's script is not loaded, and no marketing or analytics cookies are set;
+- events are held in memory, and if the visitor accepts, they're sent then (Meta gets their original time).
 
 If the visitor declines, the queue is dropped.
 

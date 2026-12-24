@@ -11,11 +11,12 @@
 // currency (ISO 4217), content_ids, content_type 'product', contents [{ id, quantity,
 // item_price }], num_items, order_id. GA4 gets the same data as its ecommerce items.
 //
-// Consent (EU / Dutch Telecommunicatiewet): nothing goes to Meta and no marketing
-// cookies are set until the visitor taps "Accept". Events from before that are held
-// in memory and sent, with their original time, the moment they accept. If they
-// decline, the queue is dropped. GA4 runs in Consent Mode v2 (cookieless until accepted).
-// The choice is stored in the asc_consent cookie on .ascensionfestival.nl (180 days).
+// Consent (EU / Dutch Telecommunicatiewet): nothing goes to Meta or Google, Google's script
+// is not loaded and no marketing or analytics cookies are set until the visitor taps "Accept".
+// Events from before that are held in memory and sent the moment they accept (Meta gets their
+// original time). If they decline, the queue is dropped.
+// The choice is stored in the asc_consent cookie on .ascensionfestival.nl (180 days), shared with
+// ascensionfestival.nl and linkinbio (consent.js there).
 //
 // URL switches:  ?debug=1  log every event to the console
 //                ?meta_test=TEST12345  send Conversions API events to Events Manager → Test events
@@ -106,30 +107,49 @@
   if (consent !== 'granted' && consent !== 'denied') consent = '';
   var consentListeners = [];
 
-  // ── GA4 (Consent Mode v2: cookieless pings until granted) ─────────────
+  // ── GA4 (loaded only after consent) ────────────────────────────────────
+  var gaOn = false;
+  var gaHeld = []; // GA events from before consent
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };
-  gtag('consent', 'default', {
-    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
-    analytics_storage: 'denied', wait_for_update: 500,
-  });
-  if (consent === 'granted') gaGrant();
-  if (!isLocal) {
-    var gs = document.createElement('script');
-    gs.async = true;
-    gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + CFG.gaId;
-    document.head.appendChild(gs);
-    var gaCfg = { content_group: CFG.contentGroup, page_title: document.title };
-    if (attribution.variant) gaCfg.lp_variant = attribution.variant;
-    if (params.has('ga_debug') || params.has('debug')) gaCfg.debug_mode = true;
-    gtag('js', new Date());
-    gtag('config', CFG.gaId, gaCfg);
+  function startGa() {
+    window['ga-disable-' + CFG.gaId] = false;
+    if (!gaOn) {
+      gaOn = true;
+      if (!isLocal) {
+        gtag('consent', 'default', {
+          ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted',
+        });
+        var gaCfg = { content_group: CFG.contentGroup, page_title: document.title };
+        if (attribution.variant) gaCfg.lp_variant = attribution.variant;
+        if (params.has('ga_debug') || params.has('debug')) gaCfg.debug_mode = true;
+        gtag('js', new Date());
+        gtag('config', CFG.gaId, gaCfg);
+        var gs = document.createElement('script');
+        gs.async = true;
+        gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + CFG.gaId;
+        document.head.appendChild(gs);
+      }
+    }
+    var q = gaHeld; gaHeld = [];
+    q.forEach(function (e) { sendGa(e[0], e[1]); });
   }
-  function gaGrant() {
-    gtag('consent', 'update', {
-      ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted',
+  function stopGa() {
+    gaHeld = [];
+    window['ga-disable-' + CFG.gaId] = true;
+    clearGaCookies();
+  }
+  function clearGaCookies() {
+    document.cookie.split('; ').forEach(function (c) {
+      var name = c.split('=')[0];
+      if (/^(_ga(_.*)?|_gid|_gat.*|_gcl_.*)$/.test(name)) setCookie(name, '', -1);
     });
   }
+  function sendGa(name, data) {
+    if (debug) log('ga', name, data);
+    if (!isLocal) try { gtag('event', name, data); } catch (e) {}
+  }
+  if (consent === 'granted') startGa(); else clearGaCookies();
 
   // ── Meta identifiers (only created after consent) ─────────────────────
   var ids = { vid: '', ext: '', fbp: '', fbc: '' };
@@ -259,9 +279,8 @@
       }
       if (data.order_id) g.transaction_id = data.order_id;
       META_KEYS.forEach(function (k) { delete g[k]; });
-      if (isLocal) log('ga', def.ga, g);
-      else try { gtag('event', def.ga, g); } catch (e) {}
-      if (debug && !isLocal) log('ga', def.ga, g);
+      if (consent === 'granted') sendGa(def.ga, g);
+      else if (consent !== 'denied' && gaHeld.length < 60) gaHeld.push([def.ga, g]);
     }
 
     // Meta
@@ -282,7 +301,7 @@
     consent = granted ? 'granted' : 'denied';
     setCookie(CFG.consentCookie, consent + ':' + Math.floor(Date.now() / 1000), CFG.consentDays);
     if (granted) {
-      gaGrant();
+      startGa();
       prepareIds().then(function () {
         loadPixel();
         var q = held; held = [];
@@ -290,7 +309,7 @@
       });
     } else {
       held = [];
-      gtag('consent', 'update', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+      stopGa();
       if (window.fbq && pixelOn) try { fbq('consent', 'revoke'); } catch (e) {}
       ['_fbp', '_fbc', 'asc_vid'].forEach(function (c) { setCookie(c, '', -1); });
     }

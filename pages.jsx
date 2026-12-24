@@ -1107,9 +1107,9 @@ const LEGAL_SECTIONS = [
   {
     num: '06', title: 'Cookies and analytics',
     body: [
-      'This website and our link page ask before they use analytics cookies. Google Analytics is loaded, and sets cookies, only if you accept. If you decline or do not choose, nothing is sent to Google Analytics from these pages. They work the same either way.',
+      'This website, our link page and our ticket page ask before they use analytics cookies. Google Analytics is loaded, and sets cookies, only if you accept. If you decline or do not choose, nothing is sent to Google Analytics from these pages. They work the same either way.',
       'You choose once for this website, our link page and our ticket page, and we pass the choice on to the ticket checkout. We keep it in a cookie for 180 days. You can change it at any time under "Cookie settings" at the foot of the page, and we then delete the analytics and marketing cookies set on our domain.',
-      'Our ticket page, go.ascensionfestival.nl, asks before it uses marketing cookies. If you accept, Google and Meta set cookies, and your browser and our server send Meta what you do on the page, including a purchase, together with your IP address, browser information and cookie identifiers. This shows us which ads work. If you decline, nothing is sent to Meta and Google Analytics works without cookies. Your choice does not affect buying a ticket.',
+      'Our ticket page, go.ascensionfestival.nl, also asks before it uses marketing cookies. If you accept, Google and Meta set cookies, and your browser and our server send Meta what you do on the page, including a purchase, together with your IP address, browser information and cookie identifiers. This shows us which ads work. If you decline or do not choose, nothing is sent to Meta. Your choice does not affect buying a ticket.',
       'Data collected through Google Analytics is processed by Google, which may involve transfers outside the European Economic Area under the safeguards Google applies as a processor.',
     ],
   },
