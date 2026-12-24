@@ -1048,13 +1048,14 @@ function TeamPage() {
 }
 
 // ── LEGAL & PRIVACY ────────────────────────────────────────────────────
-const LEGAL_UPDATED = '19 December 2026';
+const LEGAL_UPDATED = '24 December 2026';
 
 const LEGAL_SECTIONS = [
   {
     num: '01', title: 'Who we are',
     body: [
       'This website and the events presented on it are operated by Starjungle, registered with the Dutch Chamber of Commerce (KVK) under number 42212093, trading as Ascension ("Ascension", "we", "us", "our").',
+      'This notice also covers our ticket page (go.ascensionfestival.nl), our link page (linkinbio.ascensionfestival.nl), our emails, and Starjungle (starjungle.live), the platform we use to run our events and offer to other organisers. When another organiser uses Starjungle for its own events, that organiser decides what happens with its guests\' data and we process it on its behalf. Its own privacy notice then applies.',
     ],
     details: [
       ['Company', 'Starjungle'],
@@ -1077,29 +1078,37 @@ const LEGAL_SECTIONS = [
     num: '03', title: 'Buying tickets',
     body: [
       'Ticket sales are handled by our ticketing partner on a separate platform, not on this website. We do not receive or store your payment card details. When you buy a ticket, the ticketing partner processes your data as described in their own terms and privacy notice, and we receive the attendee information we need to run the event.',
+      'If you use a promoter\'s code, that promoter can see the name on the ticket, how many tickets were bought and when. They do not see your email address, phone number or payment.',
+      'We estimate which countries our audience comes from, using the phone country code, invoice country, email domain, shop language and name on paid tickets. A name can hint at ethnic origin, so we keep only totals per country and never a guess about you personally. For this, names may be sent to Anthropic, the company behind the AI model Claude, with nothing else about you.',
     ],
   },
   {
-    num: '04', title: 'What data we collect on this site',
+    num: '04', title: 'What data we collect',
     body: [
-      'This website has no accounts and no checkout. We collect only the following:',
+      'This website has no accounts and no checkout. Besides the ticket data described above, we collect the following:',
     ],
     list: [
       ['Analytics data', 'We use Google Analytics to understand how the site is used — pages viewed, links and buttons clicked, approximate location derived from your IP address, and basic device and browser information. This is pseudonymised and we do not use it to identify you personally.'],
       ['ISI 2027 pre-registration', 'If you pre-register for the International Student Intro 2027 on ascensionfestival.nl/intro, we receive your name, date of birth, address, email address and the year you came, or are coming, to Eindhoven. We use these only to email you about ISI 2027 and to understand who our events are for. We ask your date of birth because you need to be 16 or older to pre-register.'],
-      ['Correspondence', 'If you email us, we receive your email address and whatever you choose to put in your message, and we keep that correspondence so we can deal with your request.'],
+      ['Mailing list', 'If you signed up for our emails or bought a ticket to one of our events, we may keep your name, email address, how and when you came onto the list, and which event you came from. We record whether our emails are opened and which links are clicked. Every email has an unsubscribe link.'],
+      ['Ad labels', 'If you reach our ticket page through an ad and buy a ticket, we store the order code with the labels in the link, such as which ad it was, and your cookie choice. We do not store your name, email address or IP address with them.'],
+      ['Send a rose', 'If you send a rose through our link page, we store your name and email address, the recipient\'s email address, your note, and whether you want to hear from us. We use the recipient\'s address only to send the rose and to count results, not for our mailing list.'],
+      ['Starjungle account request', 'If you request an account on starjungle.live, we receive your name, email address, organisation, type of organisation, the size and number of your events, your city if you give it, your message, and which link brought you to the form. We use these only to answer you. Sending the form does not create an account.'],
+      ['Starjungle sales partner sign-up', 'If you sign up to sell tickets as a partner, we receive your name, company, email address, phone number if you give it, type of organisation and your message. We use these to answer you and, if we work together, to run your account and pay your commission.'],
+      ['Correspondence', 'If you email us, we receive your email address and whatever you choose to put in your message, and we keep that correspondence so we can deal with your request. For booking emails, we may use the AI model Claude to read the conversation and draft a reply. A person checks and sends it.'],
     ],
   },
   {
     num: '05', title: 'Why we process it, and on what basis',
     body: [
-      'We rely on our legitimate interest in operating, securing and improving this website and our events (Article 6(1)(f) GDPR), and on your consent where consent is required for analytics cookies and when you pre-register for ISI 2027 (Article 6(1)(a) GDPR). You can withdraw that consent at any time by emailing info@ascensionfestival.nl, and we will delete your pre-registration. Where you buy a ticket, we process data to perform our contract with you (Article 6(1)(b) GDPR), and we keep accounting records to meet our legal obligations (Article 6(1)(c) GDPR).',
+      'We rely on our legitimate interest in operating, securing and improving this website and our events (Article 6(1)(f) GDPR), and on your consent where consent is required for analytics cookies and when you pre-register for ISI 2027 (Article 6(1)(a) GDPR). You can withdraw that consent at any time by emailing info@ascensionfestival.nl, and we will delete your pre-registration. We rely on your consent for marketing cookies on our ticket page. We email you because you agreed to it, or because you bought a ticket and we have a legitimate interest in telling you about our own similar events. You can object at any time. We handle Starjungle account requests and partner sign-ups to take the steps you ask for before an agreement (Article 6(1)(b) GDPR), or on the basis of our legitimate interest in answering you when you write for an organisation. Where you buy a ticket, we process data to perform our contract with you (Article 6(1)(b) GDPR), and we keep accounting records to meet our legal obligations (Article 6(1)(c) GDPR).',
     ],
   },
   {
     num: '06', title: 'Cookies and analytics',
     body: [
       'Google Analytics sets cookies in your browser to measure usage of this site. You can refuse or delete these cookies in your browser settings at any time, or install the Google Analytics opt-out browser add-on. Blocking them does not affect your ability to use the site.',
+      'Our ticket page, go.ascensionfestival.nl, asks before it uses marketing cookies. If you accept, Google and Meta set cookies, and your browser and our server send Meta what you do on the page, including a purchase, together with your IP address, browser information and cookie identifiers. This shows us which ads work. If you decline, nothing is sent to Meta and Google Analytics works without cookies. Your choice is kept for 180 days, does not affect buying a ticket, and can be changed under "Cookie settings" at the foot of that page.',
       'Data collected through Google Analytics is processed by Google, which may involve transfers outside the European Economic Area under the safeguards Google applies as a processor.',
     ],
   },
@@ -1113,8 +1122,18 @@ const LEGAL_SECTIONS = [
   {
     num: '08', title: 'Who we share data with, and for how long',
     body: [
-      'We share personal data only with our analytics provider, our ticketing partner, the venues hosting an event where that is necessary for entry or safety, and public authorities where we are legally required to do so. We do not sell personal data.',
-      'Analytics data is retained for up to 14 months. ISI 2027 pre-registrations are deleted once ISI 2027 is over, and by 31 December 2027 at the latest. Email correspondence is kept for as long as needed to handle your request and a reasonable period afterwards. Accounting records are kept for seven years, as required by Dutch law.',
+      'We share personal data only with the service providers listed below, our ticketing partner, promoters as described in section 03, the venues hosting an event where that is necessary for entry or safety, and public authorities where we are legally required to do so. We do not sell personal data.',
+      'Some of these providers are based in the United States or may process data outside the European Economic Area. You can email us to ask which safeguards apply.',
+      'Analytics data is retained for up to 14 months. ISI 2027 pre-registrations are deleted once ISI 2027 is over, and by 31 December 2027 at the latest. Starjungle account requests that do not lead to a client, and partner sign-ups that do not lead to a partnership, are deleted 12 months after their last change. Email opens and clicks are deleted after a year. You stay on the mailing list until you unsubscribe or ask us to delete you. After deletion we keep only a hashed code of your address, so that it is not added again. Ad labels that do not match an order are deleted after 14 days. Data from a rose is kept for the campaign, and you can ask us to delete it sooner. Email correspondence is kept for as long as needed to handle your request and a reasonable period afterwards. Accounting records are kept for seven years, as required by Dutch law.',
+    ],
+    list: [
+      ['pretix', 'Ticket shop and orders'],
+      ['Namecheap', 'Hosting of our websites and the platform'],
+      ['Cloudflare', 'Network, security and file storage'],
+      ['Amazon SES', 'Sending our emails, from Ireland (EU)'],
+      ['Google', 'Website statistics'],
+      ['Meta', 'Ad measurement, only if you accept cookies'],
+      ['Anthropic', 'AI that estimates where our audience comes from (by name only) and helps us read and answer booking emails'],
     ],
   },
   {
