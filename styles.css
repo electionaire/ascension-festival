@@ -4,7 +4,7 @@
 /* Prevent horizontal overflow at every level without disrupting vertical scroll */
 /* clip (not hidden) so <body> never becomes its own scroll container — the window scrolls */
 html, body { overflow-x: clip; max-width: 100%; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scrollbar-color: rgba(250, 250, 250, .45) #000; } /* scrollbars: light on black, also inside the page */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 img, video, svg { max-width: 100%; }
 
@@ -216,8 +216,8 @@ html.af-menu-open { overflow: hidden; }
 @media (max-width: 1279px) { .af-event-head { flex-direction: column; } }
 
 /* Albums in the gallery */
-.af-album-tabs { display: flex; gap: 12px; overflow-x: auto; margin: 0 -6px; padding: 6px 6px 24px; }
-.af-album-tab { flex: 0 0 auto; width: 240px; padding: 14px; display: block; text-align: left; font: inherit; border: 1px solid rgba(250, 250, 250, .25); border-radius: 0; background: transparent; color: var(--ink); }
+.af-album-tabs { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: thin; margin: 0 -6px; padding: 6px 6px 24px; }
+.af-album-tab { flex: 0 0 auto; width: 240px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; font: inherit; border: 1px solid rgba(250, 250, 250, .25); border-radius: 0; background: transparent; color: var(--ink); }
 .af-album-tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #000; }
 
 /* A photo that opens large, and the lightbox buttons */
@@ -566,4 +566,10 @@ footer .af-footer-end .af-cookie-settings { font-size: 14px; }
 /* ── Less motion: nothing moves, nothing is missing (videos: lessMotion() in mono.jsx) ── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Safari before 18.2 does not know scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width: 10px; height: 8px; background: #000; }
+  ::-webkit-scrollbar-thumb { background: rgba(250, 250, 250, .45); }
 }
