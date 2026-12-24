@@ -12,3 +12,4 @@ PHOTOS EDIT/
 node_modules/
 graphify-out/
 go/config.local.php
+.build/babel.min.js
