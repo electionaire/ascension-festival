@@ -2,14 +2,13 @@
 // What the ISI is, how it started in 2026, and photos/video from Ascension.
 // 2027 dates, venues and lineup are not decided: keep this page free of them.
 
-const { MonoNav, MonoFooter, BWPhoto, monoStyles, Lightbox, ALBUMS, ALBUM_LAYOUTS, pageRoot } = window;
+const { MonoNav, MonoFooter, BWPhoto, monoStyles, h2Style, lessMotion, VideoToggle, useHeroVideo, PartnerRow, Lightbox, ALBUMS, ALBUM_LAYOUTS, pageRoot } = window;
 
 const ISI_INSTAGRAM = 'https://instagram.com/ascensionfestival.nl';
 
-const isiH2   = { fontFamily: 'Montserrat', fontWeight: 300, fontSize: 60, lineHeight: 0.98, letterSpacing: '-0.032em', margin: 0 };
+const isiH2   = h2Style;
 const isiBody = { fontFamily: 'Montserrat', fontWeight: 400, fontSize: 16, lineHeight: 1.72, margin: '0 0 16px', opacity: .85 };
-const isiEyebrow = { ...monoStyles.mono, opacity: .55, fontSize: 10, marginBottom: 18 };
-const isiBtn  = { display: 'inline-block', color: '#fafafa', border: '1px solid rgba(255,255,255,.7)', padding: '14px 24px', textDecoration: 'none', ...monoStyles.mono, fontSize: 11, WebkitTapHighlightColor: 'transparent' };
+const isiEyebrow = { ...monoStyles.mono, color: 'var(--ink-soft)', marginBottom: 16 };
 
 // ── Poster decor (from the ISI 2027 cover): planets, stars, shooting stars, the plains ──
 // Planets are the cover's NASA photos (public domain) in the dusk tints, rendered by
@@ -163,11 +162,14 @@ function IsiFooter() {
 }
 
 // ── Video tile: muted, plays only while on screen ────────────────────────
+// (not by itself with "less motion"), and always with a pause button
 function IsiVideo({ src, poster, label }) {
   const ref = React.useRef(null);
+  const [paused, setPaused] = React.useState(lessMotion);
   React.useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    if (paused) { v.pause(); return; }
     v.muted = true; v.defaultMuted = true;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
     const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
@@ -175,11 +177,12 @@ function IsiVideo({ src, poster, label }) {
     const io = new IntersectionObserver(([e]) => { e.isIntersecting ? play() : v.pause(); }, { threshold: 0.25 });
     io.observe(v);
     return () => io.disconnect();
-  }, [src]);
+  }, [src, paused]);
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#0a0a0a' }}>
       <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" aria-label={label}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+      <VideoToggle paused={paused} label={label} onToggle={() => setPaused(!paused)} style={{ position: 'absolute', right: 12, bottom: 12 }} />
     </div>
   );
 }
@@ -201,17 +204,13 @@ function IsiAbout() {
         </div>
         <div>
           <div style={isiEyebrow}>§ 01 — What is the ISI</div>
-          <h2 className="af-isi-h2" style={{ ...isiH2, fontSize: 52 }}>
+          <h2 className="af-h2" style={isiH2}>
             Eindhoven's International <span style={{ fontStyle: 'italic' }}>Student Intro.</span>
           </h2>
           <p style={{ ...isiBody, marginTop: 26 }}>
             Ascension's festival series to welcome international students to Eindhoven. Run by students, for students.
           </p>
-          <div style={{ ...monoStyles.mono, fontSize: 10, opacity: .7, marginTop: 26, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            {['Dates · soon', 'Venues · soon', 'Lineup · soon'].map((t) => (
-              <span key={t} style={{ border: '1px solid rgba(250,250,250,.3)', padding: '8px 12px' }}>{t}</span>
-            ))}
-          </div>
+          <p style={{ ...monoStyles.meta, fontSize: 16, margin: 0 }}>Dates, venues and lineup: soon.</p>
         </div>
       </div>
     </section>
@@ -235,7 +234,7 @@ function IsiHistory() {
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap', marginBottom: 36 }}>
         <div>
           <div style={isiEyebrow}>§ 02 — History · ISI 2026</div>
-          <h2 className="af-isi-h2" style={isiH2}>Where it <span style={{ fontStyle: 'italic' }}>started.</span></h2>
+          <h2 className="af-h2" style={isiH2}>Where it <span style={{ fontStyle: 'italic' }}>started.</span></h2>
         </div>
         <p style={{ ...isiBody, margin: 0, maxWidth: 420 }}>
           The first edition: three Fridays in September and October 2026.
@@ -248,13 +247,13 @@ function IsiHistory() {
             style={{ position: 'relative', display: 'block', aspectRatio: '3 / 4', overflow: 'hidden', color: '#fafafa', textDecoration: 'none' }}>
             <BWPhoto src={e.photo} objectPosition={e.pos} style={{ position: 'absolute', inset: 0 }} />
             <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 45%, rgba(0,0,0,.85) 100%)' }} />
-            <div style={{ position: 'absolute', top: 20, left: 22, right: 22, display: 'flex', justifyContent: 'space-between', ...monoStyles.mono, fontSize: 10 }}>
+            <div style={{ position: 'absolute', top: 20, left: 22, right: 22, display: 'flex', justifyContent: 'space-between', ...monoStyles.meta, color: '#fafafa' }}>
               <span>{e.date}</span><span style={{ opacity: .7 }}>{e.num}</span>
             </div>
             <div style={{ position: 'absolute', left: 22, right: 22, bottom: 22 }}>
               <div style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 32, lineHeight: 1.05, letterSpacing: '-0.02em' }}>{e.title}</div>
               <div style={{ fontFamily: 'Montserrat', fontWeight: 300, fontStyle: 'italic', fontSize: 20, marginTop: 6 }}>{e.act}</div>
-              <div style={{ ...monoStyles.mono, fontSize: 9, opacity: .7, marginTop: 14, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+              <div style={{ ...monoStyles.meta, color: '#fafafa', marginTop: 12, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                 <span>{e.venue}</span><span>Photos →</span>
               </div>
             </div>
@@ -268,20 +267,14 @@ function IsiHistory() {
         <div className="af-isi-stats" style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24, padding: '44px 40px' }}>
           {stats.map(([n, l]) => (
             <div key={l}>
-              <div style={{ fontFamily: 'Montserrat', fontWeight: 200, fontSize: 64, lineHeight: 1, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums' }}>{n}</div>
-              <div style={{ ...monoStyles.mono, fontSize: 9, opacity: .75, marginTop: 10 }}>{l}</div>
+              <div style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 64, lineHeight: 1, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums' }}>{n}</div>
+              <div style={{ ...monoStyles.meta, color: '#fafafa', marginTop: 10 }}>{l}</div>
             </div>
           ))}
         </div>
       </div>
 
-      <div style={{ marginTop: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 36, flexWrap: 'wrap', textAlign: 'center' }}>
-        <span style={{ ...monoStyles.mono, opacity: .55, fontSize: 9 }}>ISI 2026 was made with</span>
-        <img loading="lazy" src="assets/IntStuExp (1).png" alt="International Student Experience NL" style={{ height: 24, opacity: .8, filter: 'brightness(0) invert(1)' }} />
-        <img loading="lazy" src="assets/Effenaar-1024x235 (1).webp" alt="Effenaar" style={{ height: 16, opacity: .8, filter: 'brightness(0) invert(1)' }} />
-        <img loading="lazy" src="assets/Vibes_logo_2022_Event_RGB_Vibes_logo_Badge_Wit.png" alt="Vibes Eindhoven" style={{ height: 30, opacity: .8 }} />
-        <img loading="lazy" src="assets/starjungle-square-white.svg" alt="Starjungle Entertainment" style={{ height: 30, width: 30, opacity: .85 }} />
-      </div>
+      <PartnerRow label="ISI 2026 was made with" style={{ paddingLeft: 0, paddingRight: 0, paddingBottom: 0 }} />
     </section>
   );
 }
@@ -311,12 +304,11 @@ function IsiPictures() {
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap', marginBottom: 32 }}>
         <div>
           <div style={isiEyebrow}>§ 03 — In pictures</div>
-          <h2 className="af-isi-h2" style={isiH2}><span style={{ fontStyle: 'italic' }}>Ascension,</span> in pictures.</h2>
+          <h2 className="af-h2" style={isiH2}><span style={{ fontStyle: 'italic' }}>Ascension,</span> in pictures.</h2>
         </div>
         <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap' }}>
           {[['openingball', 'Opening Ball'], ['mainact', 'Main Act'], ['closingfestival', 'Closing Festival']].map(([id, label]) => (
-            <a key={id} href={`/gallery?album=${id}`} className="af-link" onClick={() => track(`ISI Page – Album: ${id}`, 'navigation')}
-              style={{ color: '#fafafa', textDecoration: 'none', borderBottom: '1px solid #fafafa', paddingBottom: 3, ...monoStyles.mono, fontSize: 10 }}>{label} →</a>
+            <a key={id} href={`/gallery?album=${id}`} className="af-textlink" onClick={() => track(`ISI Page – Album: ${id}`, 'navigation')}>{label} →</a>
           ))}
         </div>
       </div>
@@ -330,10 +322,10 @@ function IsiPictures() {
               <IsiVideo src={p.video} poster={p.poster} label={p.label} />
             </div>
           ) : (
-            <div key={p.src} className={p.wideOnPhone ? 'af-photo-item af-isi-wide-m' : 'af-photo-item'} style={{ gridColumn: p.col, height: p.h, position: 'relative' }}
+            <button type="button" key={p.src} aria-label={`Open photo ${images.indexOf(p.src) + 1} of ${images.length}`} className={p.wideOnPhone ? 'af-photo-item af-photo-btn af-isi-wide-m' : 'af-photo-item af-photo-btn'} style={{ gridColumn: p.col, height: p.h, position: 'relative' }}
               onClick={() => { const j = images.indexOf(p.src); setLightbox(j); track(`ISI Page – Open Photo ${j + 1}`, 'gallery'); }}>
               <BWPhoto src={p.src} objectPosition="center 60%" style={{ width: '100%', height: '100%' }} />
-            </div>
+            </button>
           ))}
       </div>
       {lightbox !== null && <Lightbox images={images} startIndex={lightbox} onClose={() => setLightbox(null)} />}
@@ -345,13 +337,13 @@ function IsiPictures() {
 const PREREG_YEARS = ['2024 or earlier', '2025', '2026', '2027', '2028 or later'];
 const PREREG_EMPTY = { name: '', dob: '', email: '', street: '', postcode: '', city: '', country: '', year: '', consent: false, website: '' };
 
-const preregLabel = { ...monoStyles.mono, display: 'block', fontSize: 10, opacity: .7, marginBottom: 8, textAlign: 'left' };
+const preregLabel = { fontFamily: 'Montserrat', fontWeight: 500, fontSize: 15, lineHeight: 1.4, display: 'block', marginBottom: 8, textAlign: 'left' };
 const preregInput = (bad) => ({
   width: '100%', boxSizing: 'border-box', background: '#0a0a0a', color: '#fafafa',
   border: `1px solid ${bad ? '#ff8a9a' : 'rgba(255,255,255,.3)'}`, borderRadius: 0, padding: '0 14px', height: 50,
-  fontFamily: 'Montserrat', fontSize: 16, fontWeight: 400, outline: 'none', colorScheme: 'dark', WebkitAppearance: 'none',
+  fontFamily: 'Montserrat', fontSize: 16, fontWeight: 400, colorScheme: 'dark', WebkitAppearance: 'none',
 });
-const preregErr = { fontFamily: 'Montserrat', fontSize: 12, color: '#ff8a9a', marginTop: 6, textAlign: 'left' };
+const preregErr = { fontFamily: 'Montserrat', fontSize: 14, lineHeight: 1.45, color: '#ff8a9a', marginTop: 6, textAlign: 'left' };
 
 function PreregField({ id, label, span, error, children }) {
   return (
@@ -417,7 +409,7 @@ function IsiPreregister() {
         <p style={{ ...isiBody, margin: '18px auto 28px' }}>
           We'll email {v.email} as soon as dates, venues and tickets for ISI 2027 are out.
         </p>
-        <a href={ISI_INSTAGRAM} target="_blank" rel="noopener" onClick={() => track('ISI Page – Follow Instagram (after pre-register)', 'social')} style={isiBtn}>
+        <a href={ISI_INSTAGRAM} target="_blank" rel="noopener" onClick={() => track('ISI Page – Follow Instagram (after pre-register)', 'social')} className="af-btn">
           Follow @ascensionfestival.nl →
         </a>
       </div>
@@ -442,8 +434,8 @@ function IsiPreregister() {
               const on = v.year === y;
               return (
                 <button key={y} type="button" role="radio" aria-checked={on} onClick={() => set('year')(y)}
-                  style={{ ...monoStyles.mono, fontSize: 11, padding: '12px 16px', cursor: 'pointer', borderRadius: 0,
-                    background: on ? '#fafafa' : 'transparent', color: on ? '#000' : '#fafafa', fontWeight: on ? 700 : 500,
+                  style={{ fontFamily: 'Montserrat', fontSize: 16, minHeight: 48, padding: '0 18px', cursor: 'pointer', borderRadius: 0,
+                    background: on ? '#fafafa' : 'transparent', color: on ? '#000' : '#fafafa', fontWeight: on ? 600 : 500,
                     border: `1px solid ${errors.year ? '#ff8a9a' : on ? '#fafafa' : 'rgba(255,255,255,.3)'}`, WebkitTapHighlightColor: 'transparent' }}>
                   {y}
                 </button>
@@ -454,15 +446,15 @@ function IsiPreregister() {
         </div>
 
         <div className="af-prereg-f af-prereg-s6" style={{ gridColumn: 'span 6' }}>
-          <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer', fontFamily: 'Montserrat', fontSize: 13, lineHeight: 1.6, opacity: .85 }}>
-            <input type="checkbox" checked={v.consent} onChange={set('consent')} aria-invalid={!!errors.consent}
-              style={{ width: 18, height: 18, marginTop: 2, flex: '0 0 auto', accentColor: '#fafafa' }} />
+          <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer', fontFamily: 'Montserrat', fontSize: 16, lineHeight: 1.55 }}>
+            <input type="checkbox" checked={v.consent} onChange={set('consent')} aria-invalid={!!errors.consent} aria-describedby={errors.consent ? 'prereg-consent-err' : undefined}
+              style={{ width: 24, height: 24, margin: 0, flex: '0 0 auto', accentColor: '#fafafa' }} />
             <span>
               I agree that Ascension keeps these details to email me about ISI 2027. I can ask for them to be deleted at any time
               {' '}(<a href="/legal" target="_blank" rel="noopener" style={{ color: '#fafafa' }}>privacy</a>).
             </span>
           </label>
-          {errors.consent && <div style={preregErr}>{errors.consent}</div>}
+          {errors.consent && <div id="prereg-consent-err" style={preregErr}>{errors.consent}</div>}
         </div>
 
         {/* Hidden from people; bots fill it in */}
@@ -472,11 +464,10 @@ function IsiPreregister() {
       </div>
 
       <div style={{ marginTop: 30, display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
-        <button type="submit" disabled={status === 'sending'} className="af-cta-light"
-          style={{ ...isiBtn, background: '#fafafa', color: '#000', border: '1px solid #fafafa', fontWeight: 700, cursor: status === 'sending' ? 'wait' : 'pointer', opacity: status === 'sending' ? .7 : 1 }}>
+        <button type="submit" disabled={status === 'sending'} className="af-btn af-btn-main">
           {status === 'sending' ? 'Sending…' : 'Pre-register →'}
         </button>
-        {message && <div role="alert" style={{ ...preregErr, marginTop: 0, fontSize: 13 }}>{message}</div>}
+        {message && <div role="alert" style={{ ...preregErr, marginTop: 0, fontSize: 16 }}>{message}</div>}
       </div>
     </form>
   );
@@ -497,7 +488,7 @@ function IsiComingSoon() {
       <IsiPlanet name="callisto" size={34} dur={7} delay={1} drift={6} className="af-isi-p-cs-cal" style={{ right: '22%', top: 56 }} />
       <div className="af-reveal af-isi-sec" style={{ position: 'relative', zIndex: 1, padding: '40px 48px 24px' }}>
       <div style={{ ...isiEyebrow, marginBottom: 22 }}>International Student Intro 2027</div>
-      <h2 className="af-isi-h2 af-isi-big" style={{ ...isiH2, fontSize: 112, lineHeight: 0.92 }}>
+      <h2 className="af-isi-big" style={{ ...isiH2, lineHeight: 0.98 }}>
         Coming <span style={{ fontStyle: 'italic', fontWeight: 200 }}>soon.</span>
       </h2>
       <p style={{ ...isiBody, maxWidth: 520, margin: '24px auto 40px' }}>
@@ -534,16 +525,15 @@ function useIsiMobile() {
 
 // Same layout as the homepage hero (MonoHero / MobileMonoHero in mono.jsx)
 function IsiHero() {
+  const [paused, pauseButton] = useHeroVideo();
   const mobile = useIsiMobile();
   const media = mobile ? ISI_HERO.vertical : ISI_HERO.wide;
   return (
     <section id="home" className="af-hero" style={{ position: 'relative' }}>
-      <BWPhoto key={media.video} tone="crowd" caption="" src={media.poster} video={media.video} style={{ position: 'absolute', inset: 0 }} />
-      <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 70% 45% at 50% 55%, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.4) 100%)' }} />
-      <MonoNav inverted />
-      <div style={mobile
-        ? { position: 'absolute', left: 0, right: 0, top: '30%', color: '#fafafa', textAlign: 'center', padding: '0 22px' }
-        : { position: 'absolute', left: 0, right: 0, top: '20%', bottom: '20%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '0 60px', textAlign: 'center' }}>
+      <BWPhoto key={media.video} tone="crowd" caption="" src={media.poster} video={media.video} paused={paused} style={{ position: 'absolute', inset: 0 }} />
+      <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 70% 45% at 50% 55%, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.4) 100%)' }} />
+      <MonoNav />
+      <div className="af-hero-content">
         <h1 style={{ margin: 0, width: '100%', display: 'flex', justifyContent: 'center' }}>
           <span style={{ position: 'relative', display: 'block', width: mobile ? '88%' : 860, maxWidth: '90%' }}>
             {/* as on the cover: Jupiter up to the right of the wordmark, Callisto out to the left, Mars low by the "2027" */}
@@ -557,24 +547,17 @@ function IsiHero() {
               style={{ position: 'relative', zIndex: 1, width: '100%', height: 'auto', display: 'block', opacity: .92, filter: 'drop-shadow(0 0 6px rgba(255,255,255,.45)) drop-shadow(0 0 22px rgba(255,200,170,.3))' }} />
           </span>
         </h1>
-        <div style={{ ...monoStyles.mono, marginTop: mobile ? 20 : 32, fontSize: mobile ? 14 : 22, fontWeight: 600, letterSpacing: mobile ? '.26em' : '.32em', color: '#fafafa', textShadow: '0 2px 18px rgba(0,0,0,.6)' }}>
-          Coming soon
-        </div>
-        <a href="#preregister" className="af-cta-light"
-          onClick={() => track(`${mobile ? 'Mobile ' : ''}ISI Hero – Pre-register`, 'cta')}
-          style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 6, marginTop: mobile ? 22 : 30,
-            background: '#fafafa', color: '#000', textDecoration: 'none', padding: mobile ? '14px 22px' : '16px 30px',
-            boxShadow: '0 10px 40px rgba(0,0,0,.35)', WebkitTapHighlightColor: 'transparent' }}>
-          <span style={{ ...monoStyles.mono, fontSize: mobile ? 11 : 12, fontWeight: 700, color: '#000' }}>Pre-register →</span>
-          <span style={{ ...monoStyles.mono, fontSize: mobile ? 8 : 9, color: '#000', opacity: .6, letterSpacing: '.16em' }}>
-            Be the first to hear dates · venues · lineup
-          </span>
+        <p className="af-hero-line">Coming soon</p>
+        <a href="#preregister" className="af-btn af-btn-main af-btn-hero"
+          onClick={() => track(`${mobile ? 'Mobile ' : ''}ISI Hero – Pre-register`, 'cta')}>
+          <span>Pre-register →</span>
+          <span className="af-btn-sub">Be the first to hear dates, venues, lineup</span>
         </a>
       </div>
-      <a href="#about" className="af-scroll-hint" aria-label="Scroll down" onClick={() => track('ISI Hero – Scroll Hint', 'navigation')}
-        style={{ position: 'absolute', left: '50%', bottom: mobile ? 22 : 28, transform: 'translateX(-50%)', zIndex: 2, display: 'block', padding: 10, color: '#fafafa', WebkitTapHighlightColor: 'transparent' }}>
-        <svg width={mobile ? 24 : 28} height={mobile ? 12 : 14} viewBox="0 0 28 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2 2l12 10 12-10" /></svg>
+      <a href="#about" className="af-scroll-hint" aria-label="Scroll down" onClick={() => track('ISI Hero – Scroll Hint', 'navigation')}>
+        <svg width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2 2l12 10 12-10" /></svg>
       </a>
+      {pauseButton}
     </section>
   );
 }

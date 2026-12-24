@@ -28,13 +28,22 @@ $('#yr').textContent = new Date().getFullYear();
   const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
   // iOS Low Power Mode blocks autoplay: start on the first touch instead
   const evs = ['touchstart', 'pointerdown', 'click', 'keydown'];
-  const kick = () => { if (v.paused) play(); };
+  let stopped = false; // the visitor pressed pause: nothing but the button starts it again
+  const kick = () => { if (v.paused && !stopped) play(); };
   evs.forEach(e => addEventListener(e, kick, { passive: true }));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kick(); });
   v.addEventListener('playing', () => {
     v.classList.add('is-playing');
     evs.forEach(e => removeEventListener(e, kick));
+    btn.hidden = false;
   }, { once: true });
+  const btn = $('#videoBtn');
+  btn.addEventListener('click', () => {
+    stopped = !stopped;
+    if (stopped) v.pause(); else play();
+    btn.setAttribute('aria-label', stopped ? 'Play background video' : 'Pause background video');
+    btn.querySelector('path').setAttribute('d', stopped ? 'M8 5v14l11-7z' : 'M7 5h3v14H7zM14 5h3v14h-3z');
+  });
   play(); // autoplay blocked → poster stays until the first touch
 })();
 

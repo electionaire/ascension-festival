@@ -1,6 +1,6 @@
 // pages.jsx — Tickets / Gallery / Events / Contact pages
 
-const { MonoNav, MonoFooter, BWPhoto, monoStyles, EVENTS, COMING_SOON } = window;
+const { MonoNav, MonoFooter, BWPhoto, monoStyles, h2Style, nice, EVENTS, COMING_SOON } = window;
 
 const pageRoot = {
   width: '100%', minHeight: '100vh',
@@ -10,20 +10,20 @@ const pageRoot = {
 };
 
 // ── Shared page header ─────────────────────────────────────────────────
-function PageHeader({ eyebrow, title, italic, lead, subhead, photo, video, height = 720, photoPosition = 'center' }) {
+function PageHeader({ eyebrow, title, italic, lead, subhead, photo, video, height = 'min(640px, 74svh)', photoPosition = 'center' }) {
   return (
     <section className="af-page-header" style={{ position: 'relative', height }}>
       {photo && <BWPhoto src={photo} video={video} caption="" objectPosition={photoPosition} style={{ position: 'absolute', inset: 0 }} />}
-      {photo && <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,.4) 0%, rgba(0,0,0,.15) 45%, rgba(0,0,0,.72) 100%)' }} />}
-      <MonoNav inverted={!!photo} />
-      <div className="af-page-header-content" style={{ position: 'absolute', left: 56, right: 56, bottom: 56, color: '#fafafa' }}>
-        <div style={{ ...monoStyles.mono, opacity: .7, fontSize: 11, marginBottom: 22 }}>{eyebrow}</div>
-        <h1 className="af-page-h1" style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 152, lineHeight: 0.91, letterSpacing: '-0.042em', margin: 0, maxWidth: 1120 }}>
-          {title}{italic && <span style={{ fontStyle: 'italic', fontWeight: 200 }}> {italic}</span>}
+      {photo && <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,.4) 0%, rgba(0,0,0,.3) 40%, rgba(0,0,0,.78) 100%)' }} />}
+      <MonoNav />
+      <div className="af-page-header-content" style={{ position: 'absolute', bottom: 48, color: '#fafafa' }}>
+        <div style={{ ...monoStyles.mono, opacity: .85, marginBottom: 16 }}>{eyebrow}</div>
+        <h1 className="af-page-h1" style={{ fontFamily: 'Montserrat', fontWeight: 300, lineHeight: 0.98, letterSpacing: '-0.035em', margin: 0, maxWidth: 1120 }}>
+          {title}{italic && <span style={{ fontStyle: 'italic', fontWeight: 300 }}> {italic}</span>}
         </h1>
-        {lead && <p style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 18, lineHeight: 1.55, maxWidth: 600, marginTop: 22, opacity: .88 }}>{lead}</p>}
+        {lead && <p style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 18, lineHeight: 1.55, maxWidth: 600, margin: '18px 0 0' }}>{lead}</p>}
         {subhead && (
-          <div style={{ ...monoStyles.mono, opacity: .65, fontSize: 10, marginTop: 22, display: 'flex', gap: 28, flexWrap: 'wrap' }}>
+          <div style={{ ...monoStyles.meta, marginTop: 18, display: 'flex', columnGap: 28, flexWrap: 'wrap' }}>
             {subhead.map((s, i) => <span key={i}>{s}</span>)}
           </div>
         )}
@@ -51,53 +51,55 @@ function Lightbox({ images, startIndex, onClose }) {
     };
   }, [total]);
 
+  // The focus goes into the lightbox, stays there, and returns to the photo afterwards
+  const box = React.useRef(null);
+  React.useEffect(() => {
+    const before = document.activeElement;
+    const onTab = (e) => {
+      if (e.key !== 'Tab') return;
+      const list = [...box.current.querySelectorAll('button')], i = list.indexOf(document.activeElement);
+      e.preventDefault();
+      list[(i + (e.shiftKey ? -1 : 1) + list.length) % list.length].focus();
+    };
+    box.current.querySelector('button').focus();
+    document.addEventListener('keydown', onTab);
+    return () => { document.removeEventListener('keydown', onTab); if (before && before.focus) before.focus({ preventScroll: true }); };
+  }, []);
+
   const prev = (e) => { e.stopPropagation(); setIdx(i => (i - 1 + total) % total); };
   const next = (e) => { e.stopPropagation(); setIdx(i => (i + 1) % total); };
 
-  const ArrowBtn = ({ dir, onClick }) => (
-    <button onClick={onClick} style={{
-      position: 'absolute', [dir]: 24, top: '50%', transform: 'translateY(-50%)',
-      background: 'rgba(255,255,255,.08)', border: 'none', color: '#fafafa',
-      width: 52, height: 52, borderRadius: 26, cursor: 'pointer',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      transition: 'background 0.15s',
-    }}
-      onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,.2)'}
-      onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,.08)'}
-    >
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+  // A plain function, not a component: a component made in here would be new on every render and lose the focus
+  const arrow = (dir, onClick) => (
+    <button type="button" className="af-lb-btn" onClick={onClick} aria-label={dir === 'left' ? 'Previous photo' : 'Next photo'} style={{ [dir]: 'max(10px, 1.6vw)', top: '50%', marginTop: -26 }}>
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
         <path d={dir === 'left' ? 'M11 3L5 9l6 6' : 'M7 3l6 6-6 6'} />
       </svg>
     </button>
   );
 
   return ReactDOM.createPortal(
-    <div className="af-lb-overlay" onClick={onClose} style={{
-      position: 'fixed', inset: 0, zIndex: 200,
+    <div ref={box} className="af-lb-overlay" role="dialog" aria-modal="true" aria-label="Photos" onClick={onClose} style={{
+      position: 'fixed', inset: 0, zIndex: 10000,
       background: 'rgba(5,5,5,.94)', backdropFilter: 'blur(6px)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
       {/* counter */}
-      <div style={{ position: 'absolute', top: 26, left: '50%', transform: 'translateX(-50%)', color: 'rgba(255,255,255,.45)', ...monoStyles.mono, fontSize: 10 }}>
-        {String(idx + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+      <div aria-live="polite" style={{ ...monoStyles.meta, position: 'absolute', top: 26, left: '50%', transform: 'translateX(-50%)' }}>
+        {idx + 1} / {total}
       </div>
 
       {/* close */}
-      <button onClick={onClose} style={{
-        position: 'absolute', top: 18, right: 22, background: 'none', border: 'none',
-        color: 'rgba(255,255,255,.6)', fontSize: 32, cursor: 'pointer', lineHeight: 1,
-        transition: 'color 0.15s', padding: '4px 8px',
-      }}
-        onMouseEnter={e => e.currentTarget.style.color = '#fff'}
-        onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,.6)'}
-      >×</button>
+      <button type="button" className="af-lb-btn" onClick={onClose} aria-label="Close" style={{ top: 12, right: 'max(10px, 1.6vw)' }}>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M3 3l12 12M15 3L3 15" /></svg>
+      </button>
 
       {/* image — key forces re-mount + fade on navigation */}
-      <img key={idx} src={images[idx]} className="af-lb-img" onClick={e => e.stopPropagation()}
+      <img key={idx} src={images[idx]} alt={`Photo ${idx + 1} of ${total}`} className="af-lb-img" onClick={e => e.stopPropagation()}
         style={{ maxWidth: '86vw', maxHeight: '86vh', objectFit: 'contain', display: 'block', userSelect: 'none' }} />
 
-      {total > 1 && <ArrowBtn dir="left"  onClick={prev} />}
-      {total > 1 && <ArrowBtn dir="right" onClick={next} />}
+      {total > 1 && arrow('left', prev)}
+      {total > 1 && arrow('right', next)}
     </div>,
     document.body
   );
@@ -117,10 +119,10 @@ function TicketsPage() {
 
       <section className="af-reveal" style={{ padding: '80px 48px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 28, paddingBottom: 20, }}>
-          <h2 style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 40, letterSpacing: '-0.025em', margin: 0 }}>
+          <h2 className="af-h2" style={h2Style}>
             <span style={{ fontStyle: 'italic' }}>Pick</span> your shows
           </h2>
-          <span style={{ ...monoStyles.mono, opacity: .55, fontSize: 10 }}>Secure checkout · iDEAL · Card · Bancontact</span>
+          <span style={monoStyles.meta}>Secure checkout · iDEAL · Card · Bancontact</span>
         </div>
 
         <div style={{ border: '1px solid #fafafa', padding: 32, minHeight: 720, background: '#fff' }}>
@@ -136,7 +138,7 @@ function TicketsPage() {
           ` }} />
         </div>
 
-        <div style={{ ...monoStyles.mono, opacity: .55, fontSize: 10, marginTop: 16, textAlign: 'center' }}>
+        <div style={{ ...monoStyles.meta, marginTop: 16, textAlign: 'center' }}>
           Trouble loading the shop?{' '}
           <a href="https://tickets.ascensionfestival.nl/intro/" target="_blank" rel="noopener" className="af-link" onClick={() => track('Tickets Page – Open Shop Directly', 'cta')} style={{ color: '#fafafa', borderBottom: '1px solid #fafafa', paddingBottom: 1 }}>Open it directly →</a>
         </div>
@@ -150,9 +152,9 @@ function TicketsPage() {
           ['04', 'Lost ticket? No stress', 'Bring your ID — we can re-issue at the door if your email is on the list.'],
         ].map(([n, h, body]) =>
           <div key={n}>
-            <div style={{ ...monoStyles.mono, opacity: .55, fontSize: 10 }}>{n}</div>
+            <div style={{ ...monoStyles.mono, opacity: .75 }}>{n}</div>
             <div style={{ fontFamily: 'Montserrat', fontWeight: 500, fontSize: 17, marginTop: 8, letterSpacing: '-0.005em' }}>{h}</div>
-            <div style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 13, lineHeight: 1.6, opacity: .65, marginTop: 8 }}>{body}</div>
+            <div style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 16, lineHeight: 1.6, opacity: .75, marginTop: 8 }}>{body}</div>
           </div>
         )}
       </section>
@@ -686,32 +688,31 @@ function GalleryPage() {
         photoPosition="center 70%" />
 
       <section className="af-reveal" style={{ padding: '40px 48px 0', }}>
-        <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 28 }}>
+        <div data-scroll-x className="af-album-tabs" role="group" aria-label="Albums">
           {ALBUMS.map((a) =>
-            <div key={a.id} className="af-album-card" onClick={() => switchAlbum(a.id)}
-              style={{ flex: '0 0 auto', cursor: 'pointer', border: a.id === activeId ? '1px solid #fafafa' : '1px solid rgba(250,250,250,.18)', background: a.id === activeId ? '#fafafa' : 'transparent', color: a.id === activeId ? '#000' : '#fafafa', padding: 14, width: 220 }}>
-              <img src={a.src} alt={a.name} style={{ width: '100%', height: 130, objectFit: 'cover', display: 'block' }} />
-              <div style={{ ...monoStyles.mono, fontSize: 9, opacity: .65, marginTop: 12 }}>{a.date}</div>
-              <div style={{ fontFamily: 'Montserrat', fontWeight: 500, fontSize: 15, marginTop: 4, letterSpacing: '-0.005em', lineHeight: 1.2 }}>{a.name}</div>
-            </div>
+            <button type="button" key={a.id} className="af-album-card af-album-tab" aria-pressed={a.id === activeId} onClick={() => switchAlbum(a.id)}>
+              <img src={a.src} alt="" style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
+              <span style={{ ...monoStyles.meta, color: 'inherit', opacity: .8, display: 'block', marginTop: 12 }}>{a.date}</span>
+              <span style={{ fontWeight: 500, fontSize: 16, display: 'block', marginTop: 2, letterSpacing: '-0.005em', lineHeight: 1.3 }}>{a.name}</span>
+            </button>
           )}
         </div>
       </section>
 
-      <section className="af-reveal" style={{ padding: '60px 48px 28px' }}>
-        <h2 style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 48, letterSpacing: '-0.025em', margin: '0', lineHeight: 1 }}>
+      <section className="af-reveal" style={{ padding: '44px 48px 28px' }}>
+        <h2 className="af-h2" style={h2Style}>
           <span style={{ fontStyle: 'italic' }}>{active.name}</span>
         </h2>
-        <div style={{ ...monoStyles.mono, opacity: .55, fontSize: 10, marginTop: 10 }}>{active.date}</div>
+        <div style={{ ...monoStyles.meta, marginTop: 10 }}>{active.date}</div>
       </section>
 
-      <section style={{ padding: '0 48px 80px' }}>
+      <section className="af-sec" style={{ padding: '0 48px 80px' }}>
         <div className="af-gallery-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 8 }}>
           {layout.map((it, i) =>
-            <div key={`${activeId}-${i}`} className="af-photo-item" style={{ gridColumn: it.col, height: it.h, position: 'relative' }}
+            <button type="button" key={`${activeId}-${i}`} className="af-photo-item af-photo-btn" aria-label={`Open photo ${i + 1} of ${layout.length}`} style={{ gridColumn: it.col, height: it.h, position: 'relative' }}
               onClick={() => { setLightbox(i); track(`Gallery – Open Photo ${i + 1}`, 'gallery'); }}>
               <BWPhoto src={it.src} caption="" style={{ width: '100%', height: '100%' }} />
-            </div>
+            </button>
           )}
         </div>
       </section>
@@ -738,18 +739,18 @@ const VENUE_INFO = {
 
 function EventCard({ ev, i }) {
   return (
-    <article className="af-reveal af-event-article" style={{ display: 'grid', gridTemplateColumns: '420px 1fr', gap: 48, padding: '60px 0', }}>
+    <article className="af-reveal af-event-article" style={{ display: 'grid', gridTemplateColumns: '420px 1fr', gap: 48, padding: '40px 0', }}>
       <div className="af-photo-item">
         <img src={ev.poster} alt={ev.title} style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', display: 'block' }} />
       </div>
       <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="af-event-head">
           <div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 16, marginTop: 12 }}>
-              <div style={{ fontFamily: 'Montserrat', fontWeight: 200, fontSize: 96, lineHeight: 1, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{ev.date.day}</div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
+              <div style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 96, lineHeight: 1, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>{ev.date.day}</div>
               <div>
-                <div style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 24, letterSpacing: '-0.01em' }}>{ev.date.month} · {ev.date.year}</div>
-                <div style={{ ...monoStyles.mono, opacity: .55, fontSize: 10, marginTop: 4 }}>{ev.date.dow} · {ev.doors} · {ev.venue}</div>
+                <div style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 24, letterSpacing: '-0.01em' }}>{nice(ev.date.month)} {ev.date.year}</div>
+                <div style={{ ...monoStyles.meta, fontSize: 16, marginTop: 4 }}>{nice(ev.date.dow)} · {ev.doors} · {ev.venue}</div>
               </div>
             </div>
             <h3 style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 32, lineHeight: 1.1, letterSpacing: '-0.015em', margin: '20px 0 0', maxWidth: 540 }}>
@@ -757,7 +758,7 @@ function EventCard({ ev, i }) {
               {ev.title}
             </h3>
           </div>
-          <a href={ev.ticketUrl} target="_blank" rel="noopener" className="af-cta-light" onClick={() => track(`Events Page – Get Tickets: ${ev.title}`, 'cta')} style={{ background: '#fafafa', color: '#000', padding: '14px 22px', textDecoration: 'none', ...monoStyles.mono, fontSize: 11, whiteSpace: 'nowrap' }}>
+          <a href={ev.ticketUrl} target="_blank" rel="noopener" className="af-btn af-btn-main" onClick={() => track(`Events Page – Get Tickets: ${ev.title}`, 'cta')}>
             Get tickets →
           </a>
         </div>
@@ -769,26 +770,26 @@ function EventCard({ ev, i }) {
 // Announced, not on sale yet: same layout, pre-register instead of tickets
 function ComingSoonCard({ ev }) {
   return (
-    <article className="af-reveal af-event-article" style={{ display: 'grid', gridTemplateColumns: '420px 1fr', gap: 48, padding: '60px 0', }}>
+    <article className="af-reveal af-event-article" style={{ display: 'grid', gridTemplateColumns: '420px 1fr', gap: 48, padding: '40px 0', }}>
       <a href={ev.url} className="af-photo-item" onClick={() => track(`Events Page – ${ev.cta} (poster): ${ev.title}`, 'cta')} style={{ display: 'block' }}>
         <img src={ev.poster} alt={ev.title} style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', display: 'block' }} />
       </a>
       <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="af-event-head">
           <div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 16, rowGap: 8, marginTop: 12 }}>
-              <div style={{ fontFamily: 'Montserrat', fontWeight: 200, fontSize: 'clamp(64px, 18vw, 96px)', lineHeight: 1, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>2027</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 16, rowGap: 8 }}>
+              <div style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 'clamp(64px, 18vw, 96px)', lineHeight: 1, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' }}>2027</div>
               <div>
                 <div style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 24, letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}>{ev.when}</div>
-                <div style={{ ...monoStyles.mono, opacity: .55, fontSize: 10, marginTop: 4 }}>{ev.tag} · {ev.venue}</div>
+                <div style={{ ...monoStyles.meta, fontSize: 16, marginTop: 4 }}>{ev.tag} · {ev.venue}</div>
               </div>
             </div>
             <h3 style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 32, lineHeight: 1.1, letterSpacing: '-0.015em', margin: '20px 0 0', maxWidth: 540 }}>{ev.title}</h3>
-            <p style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 15, lineHeight: 1.6, opacity: .7, margin: '16px 0 0', maxWidth: 480 }}>
+            <p style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 16, lineHeight: 1.6, opacity: .8, margin: '16px 0 0', maxWidth: 480 }}>
               Dates, venues and lineup are on the way. Pre-register and you'll be the first to hear when tickets go on sale.
             </p>
           </div>
-          <a href={ev.url} className="af-cta-light" onClick={() => track(`Events Page – ${ev.cta}: ${ev.title}`, 'cta')} style={{ background: '#fafafa', color: '#000', padding: '14px 22px', textDecoration: 'none', ...monoStyles.mono, fontSize: 11, whiteSpace: 'nowrap' }}>
+          <a href={ev.url} className="af-btn" onClick={() => track(`Events Page – ${ev.cta}: ${ev.title}`, 'cta')}>
             {ev.cta} →
           </a>
         </div>
@@ -806,9 +807,9 @@ function PastEventCard({ album }) {
       <div className="af-photo-item" style={{ overflow: 'hidden' }}>
         <BWPhoto src={album.src} caption="" objectPosition="center 60%" style={{ aspectRatio: '4 / 3' }} />
       </div>
-      <div style={{ ...monoStyles.mono, fontSize: 9, opacity: .65, marginTop: 14 }}>{album.date}</div>
-      <div style={{ fontFamily: 'Montserrat', fontWeight: 500, fontSize: 17, marginTop: 6, letterSpacing: '-0.005em', lineHeight: 1.25 }}>{album.name}</div>
-      {count > 0 && <div style={{ ...monoStyles.mono, fontSize: 10, marginTop: 14 }}>{count} photos →</div>}
+      <div style={{ ...monoStyles.meta, marginTop: 14 }}>{album.date}</div>
+      <div style={{ fontFamily: 'Montserrat', fontWeight: 500, fontSize: 18, marginTop: 4, letterSpacing: '-0.005em', lineHeight: 1.3 }}>{album.name}</div>
+      {count > 0 && <div style={{ ...monoStyles.meta, color: '#fafafa', marginTop: 10 }}>See {count} photos →</div>}
     </a>
   );
 }
@@ -824,13 +825,13 @@ function EventsPage() {
         photo="assets/gallery/cf14.jpg"
         photoPosition="center 35%" />
 
-      <section style={{ padding: '40px 48px 80px' }}>
+      <section className="af-sec" style={{ padding: '24px 48px 64px' }}>
         {EVENTS.map((ev, i) => <EventCard key={ev.id} ev={ev} i={i} />)}
         {COMING_SOON.map((ev) => <ComingSoonCard key={ev.id} ev={ev} />)}
         {EVENTS.length === 0 && COMING_SOON.length === 0 && (
             <div className="af-reveal" style={{ padding: '120px 0', textAlign: 'center', }}>
-              <div style={{ ...monoStyles.mono, opacity: .55, fontSize: 10, marginBottom: 16 }}>No shows on sale</div>
-              <h2 style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 40, letterSpacing: '-0.02em', margin: 0 }}>
+              <div style={{ ...monoStyles.meta, marginBottom: 16 }}>No shows on sale</div>
+              <h2 className="af-h2" style={h2Style}>
                 <span style={{ fontStyle: 'italic' }}>Nothing</span> announced yet — check back soon.
               </h2>
             </div>
@@ -839,10 +840,10 @@ function EventsPage() {
 
       <section className="af-reveal" style={{ padding: '0 48px 100px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, flexWrap: 'wrap', marginBottom: 28, paddingBottom: 20, }}>
-          <h2 style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 40, letterSpacing: '-0.025em', margin: 0 }}>
+          <h2 className="af-h2" style={h2Style}>
             <span style={{ fontStyle: 'italic' }}>Past</span> events
           </h2>
-          <span style={{ ...monoStyles.mono, opacity: .55, fontSize: 10 }}>{ALBUMS.length} nights · photos in the gallery</span>
+          <span style={monoStyles.meta}>{ALBUMS.length} nights · photos in the gallery</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: 16 }}>
           {ALBUMS.map((a) => <PastEventCard key={a.id} album={a} />)}
@@ -865,7 +866,7 @@ function ContactPage() {
         photo="assets/gallery/cf53.jpg"
         photoPosition="center 40%" />
 
-      <section className="af-reveal" style={{ padding: '100px 48px 120px' }}>
+      <section className="af-reveal" style={{ padding: '72px 48px 88px' }}>
         <a href="mailto:info@ascensionfestival.nl" className="af-contact-email" onClick={() => track('Contact Page – Email', 'contact')} style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 40, letterSpacing: '-0.025em', color: '#fafafa', textDecoration: 'none', borderBottom: '1px solid #fafafa', paddingBottom: 4, display: 'inline-block', wordBreak: 'break-all' }}>
           info@ascensionfestival.nl
         </a>
@@ -931,7 +932,7 @@ function EventChip({ name }) {
   const info = EVENT_ALBUM[name] || {};
   const album = info.album && ALBUMS.find(a => a.id === info.album);
   const src = album ? album.src : info.src;
-  const chip = { display: 'inline-flex', alignItems: 'center', gap: 10, padding: '4px 12px 4px 4px', border: '1px solid rgba(250,250,250,.25)', color: '#fafafa', textDecoration: 'none', ...monoStyles.mono, fontSize: 9, letterSpacing: '.16em' };
+  const chip = { display: 'inline-flex', alignItems: 'center', gap: 10, padding: '4px 12px 4px 4px', border: '1px solid rgba(250,250,250,.25)', color: '#fafafa', textDecoration: 'none', ...monoStyles.meta, color: '#fafafa', minHeight: 44 };
   const body = <>
     {src && <img src={src} alt="" loading="lazy" style={{ width: 34, height: 34, objectFit: 'cover', display: 'block', filter: 'grayscale(1)' }} />}
     <span>{name}{album ? ' →' : ''}</span>
@@ -947,7 +948,7 @@ function TeamGrid({ people }) {
   const [flipped, setFlipped] = React.useState(-1);
   const noHover = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
   return (
-    <div className="af-team-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: '28px 16px' }}>
+    <div className="af-team-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '28px 16px' }}>
       {people.map((m, i) => (
         <div key={i}>
           <div className="af-photo-item" style={{ overflow: 'hidden' }}
@@ -957,9 +958,9 @@ function TeamGrid({ people }) {
               {!m.photo && <div aria-hidden style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 300, fontSize: 38, letterSpacing: '.04em', color: 'rgba(250,250,250,.45)' }}>{m.name.split(' ').map(w => w[0]).slice(0, 2).join('')}</div>}
             </BWPhoto>
           </div>
-          <div className="af-team-name" style={{ fontFamily: 'Montserrat', fontWeight: 500, fontSize: 15, marginTop: 10, letterSpacing: '-0.005em', lineHeight: 1.25 }}>{m.name}</div>
-          {m.alias && <div className="af-team-alias" style={{ fontFamily: 'Montserrat', fontWeight: 300, fontStyle: 'italic', fontSize: 12, opacity: .75, marginTop: 1 }}>{m.alias}</div>}
-          {m.role && <div className="af-team-role" style={{ ...monoStyles.mono, opacity: .6, fontSize: 9, marginTop: 5, lineHeight: 1.5 }}>{m.role}</div>}
+          <div className="af-team-name" style={{ fontFamily: 'Montserrat', fontWeight: 500, fontSize: 17, marginTop: 10, letterSpacing: '-0.005em', lineHeight: 1.25 }}>{m.name}</div>
+          {m.alias && <div className="af-team-alias" style={{ fontFamily: 'Montserrat', fontWeight: 400, fontStyle: 'italic', fontSize: 14, opacity: .75, marginTop: 1 }}>{m.alias}</div>}
+          {m.role && <div className="af-team-role" style={{ ...monoStyles.meta, fontSize: 14, marginTop: 4 }}>{m.role}</div>}
         </div>
       ))}
     </div>
@@ -985,7 +986,7 @@ function TeamPage() {
               <img className="af-asc-logo" src="assets/logo-white-trim.png" alt="Ascension" width="1164" height="201" loading="lazy" style={{ height: 44, width: 'auto', display: 'block' }} />
             </picture>
           </h2>
-          <span style={{ ...monoStyles.mono, opacity: .55, fontSize: 10 }}>The team behind Ascension Festival</span>
+          <span style={monoStyles.meta}>The team behind Ascension Festival</span>
         </div>
         <TeamGrid people={TEAM} />
       </section>
@@ -998,23 +999,23 @@ function TeamPage() {
               <img className="af-rush-logo" src="assets/rush-logo.png" alt="Rush" width="720" height="243" loading="lazy" style={{ height: 72, width: 'auto', display: 'block' }} />
             </picture>
           </h2>
-          <span style={{ ...monoStyles.mono, opacity: .55, fontSize: 10 }}>The team behind Rush events · a subsidiary of Ascension Festival</span>
+          <span style={monoStyles.meta}>The team behind Rush events · a subsidiary of Ascension Festival</span>
         </div>
         <TeamGrid people={RUSH_TEAM} />
       </section>
 
       <section className="af-reveal" style={{ padding: '80px 48px 40px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, flexWrap: 'wrap', marginBottom: 36 }}>
-          <h2 style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 40, letterSpacing: '-0.025em', margin: 0 }}>
+          <h2 className="af-h2" style={h2Style}>
             <span style={{ fontStyle: 'italic' }}>Hall</span> of Fame
           </h2>
-          <span style={{ ...monoStyles.mono, opacity: .55, fontSize: 10 }}>Every DJ who has played Ascension</span>
+          <span style={monoStyles.meta}>Every DJ who has played Ascension</span>
         </div>
         {HALL_OF_FAME.map((dj) => (
           <div key={dj.name} className="af-hof-row" style={{ display: 'grid', gridTemplateColumns: '1fr minmax(0, 520px)', gap: 32, alignItems: 'center', padding: '18px 0' }}>
             <div style={{ fontFamily: 'Montserrat', fontWeight: 200, fontSize: 'clamp(44px, 7vw, 104px)', lineHeight: 1, letterSpacing: '-0.04em' }}>{dj.name}</div>
             <div>
-              <div style={{ ...monoStyles.mono, fontSize: 10, opacity: .55, marginBottom: 10 }}>{dj.events.length} {dj.events.length === 1 ? 'night' : 'nights'}</div>
+              <div style={{ ...monoStyles.meta, marginBottom: 8 }}>{dj.events.length} {dj.events.length === 1 ? 'night' : 'nights'}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {dj.events.map((e) => <EventChip key={e} name={e} />)}
               </div>
@@ -1024,17 +1025,17 @@ function TeamPage() {
       </section>
 
       <section className="af-reveal" style={{ padding: '60px 48px 100px' }}>
-        <h2 style={{ fontFamily: 'Montserrat', fontWeight: 300, fontSize: 40, letterSpacing: '-0.025em', margin: '0 0 36px' }}>
+        <h2 className="af-h2" style={{ ...h2Style, marginBottom: 32 }}>
           <span style={{ fontStyle: 'italic' }}>Credits</span>
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: 40 }}>
           {CREDITS.map((c) => (
             <div key={c.group}>
-              <div style={{ ...monoStyles.mono, opacity: .5, fontSize: 10, marginBottom: 16 }}>{c.group}</div>
+              <div style={{ ...monoStyles.mono, opacity: .75, marginBottom: 16 }}>{c.group}</div>
               {c.items.map(([name, what]) => (
                 <div key={name} style={{ marginBottom: 16 }}>
                   <div style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 16 }}>{name}</div>
-                  {what && <div style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 13, opacity: .6, marginTop: 3 }}>{what}</div>}
+                  {what && <div style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 15, opacity: .75, marginTop: 3 }}>{what}</div>}
                 </div>
               ))}
             </div>
@@ -1169,20 +1170,20 @@ function LegalPage() {
           {LEGAL_SECTIONS.map((s) => (
             <div key={s.num} className="af-legal-section" style={{ padding: '38px 0 0', marginBottom: 38 }}>
               <div style={{ display: 'flex', gap: 20, alignItems: 'baseline' }}>
-                <span style={{ ...monoStyles.mono, opacity: .45, fontSize: 10 }}>{s.num}</span>
+                <span style={{ ...monoStyles.mono, opacity: .75 }}>{s.num}</span>
                 <h2 style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 26, letterSpacing: '-0.015em', margin: 0, lineHeight: 1.2 }}>{s.title}</h2>
               </div>
               <div style={{ marginTop: 18 }}>
                 {s.body.map((p, i) => (
-                  <p key={i} style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 15, lineHeight: 1.7, opacity: .8, margin: '0 0 16px' }}>{p}</p>
+                  <p key={i} style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 16, lineHeight: 1.7, opacity: .85, margin: '0 0 16px' }}>{p}</p>
                 ))}
 
                 {s.details && (
                   <dl style={{ margin: '4px 0 0', display: 'grid', gridTemplateColumns: 'minmax(150px, 220px) 1fr', gap: '12px 24px' }} className="af-legal-details">
                     {s.details.map(([k, v]) => (
                       <React.Fragment key={k}>
-                        <dt style={{ ...monoStyles.mono, opacity: .5, fontSize: 10, paddingTop: 2 }}>{k}</dt>
-                        <dd style={{ margin: 0, fontFamily: 'Montserrat', fontWeight: 400, fontSize: 15, lineHeight: 1.6 }}>
+                        <dt style={{ ...monoStyles.meta, paddingTop: 1 }}>{k}</dt>
+                        <dd style={{ margin: 0, fontFamily: 'Montserrat', fontWeight: 400, fontSize: 16, lineHeight: 1.6 }}>
                           {k === 'Email'
                             ? <a href={`mailto:${v}`} className="af-footer-link" onClick={() => track('Legal – Email', 'contact')} style={{ color: '#fafafa', textDecoration: 'none', borderBottom: '1px solid rgba(250,250,250,.35)' }}>{v}</a>
                             : v}
@@ -1194,15 +1195,15 @@ function LegalPage() {
 
                 {s.list && s.list.map(([k, v]) => (
                   <div key={k} style={{ marginBottom: 16 }}>
-                    <div style={{ ...monoStyles.mono, opacity: .5, fontSize: 10, marginBottom: 6 }}>{k}</div>
-                    <p style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 15, lineHeight: 1.7, opacity: .8, margin: 0 }}>{v}</p>
+                    <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 4 }}>{k}</div>
+                    <p style={{ fontFamily: 'Montserrat', fontWeight: 400, fontSize: 16, lineHeight: 1.7, opacity: .85, margin: 0 }}>{v}</p>
                   </div>
                 ))}
               </div>
             </div>
           ))}
 
-          <div style={{ paddingTop: 18, ...monoStyles.mono, opacity: .5, fontSize: 10 }}>
+          <div style={{ paddingTop: 18, ...monoStyles.meta }}>
             Last updated: {LEGAL_UPDATED}
           </div>
         </div>
